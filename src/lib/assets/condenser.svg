@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 108" width="1080" height="108" font-family="'Chakra Petch', sans-serif">
+  <rect width="1080" height="108" fill="#131921" />
+  <rect x="24" y="2" width="1032" height="90" rx="12" fill="#232933" stroke="#9aa5b4" stroke-width="3" />
+  <g fill="#e6ecf5" font-weight="600" dominant-baseline="middle">
+    <text x="64" y="47" font-size="24">CONDENSER</text>
+    <text id="label-pressure" x="720" y="47" font-size="18" text-anchor="end">P 0.0 BAR</text>
+    <text id="label-temperature" x="1016" y="47" font-size="18" text-anchor="end">T 00 °C</text>
+  </g>
+</svg>

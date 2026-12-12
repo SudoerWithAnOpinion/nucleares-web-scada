@@ -1,0 +1,509 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 412" width="360" height="412" font-family="&#39;Chakra Petch&#39;, sans-serif">
+  <style>
+    .flow-indicator {
+      display: block;
+      fill: #ffffff;
+    }
+    .flow-paused .flow-indicator,
+    .flow-hidden .flow-indicator,
+    .is-uninstalled .flow-indicator,
+    .is-destroyed .flow-indicator {
+      display: none;
+    }
+    .pipe-line {
+      stroke: #d8dee6;
+      stroke-width: 3;
+      fill: none;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      transition: stroke-dasharray 150ms ease, opacity 150ms ease, stroke 150ms ease;
+    }
+    .pipe-group.is-uninstalled .pipe-line,
+    .pipe-group.is-inactive .pipe-line {
+      stroke-dasharray: 6 6;
+      stroke: #64748b;
+    }
+    @keyframes flow-header-in {
+      0%    { transform: translate(44px, 70px) rotate(0deg); }
+      18.4% { transform: translate(44px, 42px) rotate(90deg); }
+      100%  { transform: translate(168px, 42px) rotate(90deg); }
+    }
+    @keyframes flow-split-to-admission {
+      0%    { transform: translate(176px, 42px) rotate(90deg); }
+      75.4% { transform: translate(268px, 42px) rotate(90deg); }
+      100%  { transform: translate(268px, 72px) rotate(180deg); }
+    }
+    @keyframes flow-admission-to-turbine {
+      0%    { transform: translate(268px, 114px) rotate(180deg); }
+      100%  { transform: translate(268px, 141px) rotate(180deg); }
+    }
+    @keyframes flow-split-to-bypass {
+      0%    { transform: translate(172px, 47px) rotate(180deg); }
+      36.6% { transform: translate(172px, 163px) rotate(180deg); }
+      36.7% { transform: translate(172px, 207px) rotate(180deg); }
+      100%  { transform: translate(172px, 408px) rotate(180deg); }
+    }
+    @keyframes flow-feed-up {
+      0%    { transform: translate(44px, 408px) rotate(0deg); }
+      14.5% { transform: translate(44px, 384px) rotate(0deg); }
+      14.6% { transform: translate(44px, 344px) rotate(0deg); }
+      40.4% { transform: translate(44px, 301px) rotate(0deg); }
+      40.5% { transform: translate(44px, 243px) rotate(0deg); }
+      100%  { transform: translate(44px, 144px) rotate(0deg); }
+    }
+    @keyframes flow-exhaust-down {
+      0%    { transform: translate(268px, 216px) rotate(180deg); }
+      73.7% { transform: translate(268px, 328px) rotate(180deg); }
+      73.8% { transform: translate(268px, 368px) rotate(180deg); }
+      100%  { transform: translate(268px, 408px) rotate(180deg); }
+    }
+    @keyframes flow-vent-right {
+      0%    { transform: translate(305px, 178px) rotate(90deg); }
+      30.0% { transform: translate(308px, 178px) rotate(90deg); }
+      30.1% { transform: translate(346px, 178px) rotate(90deg); }
+      100%  { transform: translate(353px, 178px) rotate(90deg); }
+    }
+    .flow-path-header-in .flow-indicator {
+      animation: flow-header-in 2.03s linear infinite;
+    }
+    .flow-path-split-admission .flow-indicator {
+      animation: flow-split-to-admission 1.63s linear infinite;
+    }
+    .flow-path-admission .flow-indicator {
+      animation: flow-admission-to-turbine 1.10s linear infinite;
+    }
+    .flow-path-split-bypass .flow-indicator {
+      animation: flow-split-to-bypass 4.23s linear infinite;
+    }
+    .flow-path-feed .flow-indicator {
+      animation: flow-feed-up 2.21s linear infinite;
+    }
+    .flow-path-exhaust .flow-indicator {
+      animation: flow-exhaust-down 2.03s linear infinite;
+    }
+    .flow-path-vent .flow-indicator {
+      animation: flow-vent-right 1.40s linear infinite;
+    }
+    .valve .valve-body {
+      fill: var(--valve-fill, #64748b);
+      transition: fill 150ms ease;
+    }
+    .valve.is-open .valve-body {
+      fill: var(--valve-fill, #8be39c);
+    }
+    .valve-chevron {
+      display: none;
+      fill: #38bdf8;
+    }
+    .valve.is-opening .valve-chevron-out {
+      display: block;
+    }
+    .valve.is-closing .valve-chevron-in {
+      display: block;
+      fill: #f59e0b;
+    }
+    .valve.is-opening .valve-chevron-out path,
+    .valve.is-closing .valve-chevron-in path {
+      animation: valve-motion-flash 1.08s ease-in-out infinite;
+      opacity: 0.25;
+    }
+    .valve .valve-chevron-out,
+    .valve .valve-chevron-in {
+      display: none;
+    }
+    .valve.is-opening .valve-chevron-out,
+    .valve.is-closing .valve-chevron-in {
+      display: block;
+    }
+    @keyframes valve-motion-flash {
+      0%, 65%, 100% { opacity: 0.25; }
+      25%, 35% { opacity: 1; }
+    }
+    .valve.is-opening .valve-chevron-out path:nth-child(1),
+    .valve.is-opening .valve-chevron-out path:nth-child(4) { animation-delay: -270ms; }
+    .valve.is-opening .valve-chevron-out path:nth-child(2),
+    .valve.is-opening .valve-chevron-out path:nth-child(5) { animation-delay: 0ms; }
+    .valve.is-opening .valve-chevron-out path:nth-child(3),
+    .valve.is-opening .valve-chevron-out path:nth-child(6) { animation-delay: 270ms; }
+    .valve.is-closing .valve-chevron-in path:nth-child(3),
+    .valve.is-closing .valve-chevron-in path:nth-child(6) { animation-delay: -270ms; }
+    .valve.is-closing .valve-chevron-in path:nth-child(2),
+    .valve.is-closing .valve-chevron-in path:nth-child(5) { animation-delay: 0ms; }
+    .valve.is-closing .valve-chevron-in path:nth-child(1),
+    .valve.is-closing .valve-chevron-in path:nth-child(4) { animation-delay: 270ms; }
+    .pump-impeller {
+      transform-origin: 0px 0px;
+      animation: impeller-spin 1.1s linear infinite;
+    }
+    @keyframes impeller-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(-360deg); }
+    }
+    .pump.is-stopped .pump-impeller,
+    .pump.is-destroyed .pump-impeller {
+      fill: #5b6573;
+    }
+    .pump:not(.is-stopped):not(.is-destroyed):not(.is-uninstalled) .pump-impeller {
+      fill: #ffffff;
+    }
+    .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+      animation:
+        impeller-spin 1.1s linear infinite,
+        pump-dry-alert 500ms ease-in-out infinite;
+      fill: #facc15;
+    }
+    @keyframes pump-dry-alert {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .pump-chevron {
+      fill: #ffffff;
+      opacity: 0.35;
+      animation: pump-chevron-yellow-flash 1.1s ease-in-out infinite;
+    }
+    .pump-chevron-1 {
+      animation-delay: 0s;
+    }
+    .pump-chevron-2 {
+      animation-delay: 0.18s;
+    }
+    .pump-chevron-3 {
+      animation-delay: 0.36s;
+    }
+    .pump-speed-up .pump-chevron-1 {
+      animation-delay: 0.36s;
+    }
+    .pump-speed-up .pump-chevron-2 {
+      animation-delay: 0.18s;
+    }
+    .pump-speed-up .pump-chevron-3 {
+      animation-delay: 0s;
+    }
+    @keyframes pump-chevron-yellow-flash {
+      0%, 100% {
+        fill: #ffffff;
+        opacity: 0.35;
+      }
+      45%, 65% {
+        fill: var(--chevron-active, #38bdf8);
+        opacity: 1;
+      }
+    }
+    .pump-speed-up {
+      --chevron-active: #38bdf8;
+    }
+    .pump-speed-down {
+      --chevron-active: #f59e0b;
+    }
+    .pump.is-stopped .pump-chevron,
+    .pump.is-destroyed .pump-chevron,
+    .pump.is-uninstalled .pump-chevron {
+      display: none;
+    }
+    .pump-flow-indicators {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 250ms ease, visibility 250ms ease;
+    }
+    .pump.is-speeding-up .pump-speed-up,
+    .pump.is-slowing-down .pump-speed-down {
+      opacity: 1;
+      visibility: visible;
+    }
+    .sg-card,
+    .turbine-card {
+      fill: #e9edf2;
+      transition: fill 150ms ease, stroke 150ms ease;
+    }
+    .sg-vessel,
+    .turbine-rotor {
+      stroke: #296299;
+      transition: stroke 150ms ease;
+    }
+    .steam-generator.is-destroyed .sg-card,
+    .turbine.is-destroyed .turbine-card {
+      fill: #5c1d24;
+      stroke: #f26b6b;
+      stroke-width: 2;
+    }
+    .steam-generator.is-destroyed .sg-vessel,
+    .turbine.is-destroyed .turbine-rotor {
+      stroke: #ff9c9c;
+    }
+    .pump.is-destroyed .pump-housing {
+      fill: #4a171d;
+      stroke: #f26b6b;
+      transition: fill 150ms ease, stroke 150ms ease;
+    }
+    .pump.is-destroyed .pump-impeller {
+      fill: #c45b66;
+    }
+    .uninstalled-outline {
+      display: none;
+      fill: none;
+      stroke: #9aa5b4;
+      stroke-width: 1.75;
+      stroke-dasharray: 5 5;
+    }
+    .uninstalled-badge {
+      display: none;
+      fill: #e6ecf5;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .component.is-uninstalled .uninstalled-outline {
+      display: block;
+    }
+    .component.is-uninstalled .uninstalled-badge {
+      display: block;
+    }
+    .steam-generator.is-uninstalled .sg-box,
+    .turbine.is-uninstalled .turbine-box {
+      opacity: 0.55;
+    }
+    .pump.is-uninstalled .pump-housing,
+    .pump.is-uninstalled .pump-impeller {
+      display: none;
+    }
+    #label-pump-val.is-advisory,
+    #label-turbine-val.is-advisory,
+    #label-sg-pressure.is-advisory,
+    #label-admission-val.is-advisory,
+    #label-bypass-val.is-advisory,
+    #label-vent-val.is-advisory,
+    #label-feed-val.is-advisory,
+    #label-exhaust-val.is-advisory {
+      fill: #64748b;
+      opacity: 0.55;
+      font-size: 10px;
+    }
+    .leading-zero {
+      fill: #64748b;
+      opacity: 0.45;
+    }
+    .valve-designator {
+      fill: #64748b;
+    }
+    .rpm-meter-segment {
+      fill: #64748b;
+      opacity: 0.42;
+      transition: fill 180ms ease, opacity 180ms ease;
+    }
+    .rpm-meter.is-stable .rpm-meter-segment[data-position="0"] {
+      fill: #43b572;
+      opacity: 1;
+    }
+    .rpm-meter.is-offline .rpm-offline {
+      fill: #ffffff;
+      opacity: 1;
+    }
+    .rpm-meter.is-rising .rpm-meter-segment.is-active {
+      fill: #38bdf8;
+      opacity: 1;
+    }
+    .rpm-meter.is-falling .rpm-meter-segment.is-active {
+      fill: #f59e0b;
+      opacity: 1;
+    }
+    .rpm-meter .rpm-alert {
+      fill: #64748b;
+      opacity: 0.35;
+    }
+    .rpm-meter.has-torque-alert .rpm-alert {
+      fill: #ff3b3b;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rpm-torque-alert 420ms ease-in-out infinite;
+    }
+    @keyframes rpm-torque-alert {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25);
+      }
+    }
+    #turbine-rpm-meter.is-uninstalled {
+      display: none;
+    }
+  </style>
+  <defs>
+    <g id="valve-v">
+      <polygon points="-13,-18 13,-18 0,0" />
+      <polygon points="-13,18 13,18 0,0" />
+    </g>
+    <g id="valve-h">
+      <polygon points="-18,-13 -18,13 0,0" />
+      <polygon points="18,-13 18,13 0,0" />
+    </g>
+    <polygon id="flow-triangle" points="0,-4.5 -4,3.5 4,3.5" />
+    <path id="curved-chevron-shape" d="M -3.4,-4.4 A 21.8,21.8 0 0,1 1.6,-4.4 L 6.8,0 L 1.6,4.4 A 21.8,21.8 0 0,1 -3.4,4.4 L 1.2,0 Z" />
+  </defs>
+  <rect width="360" height="440" fill="#131921" />
+  <g id="piping-network">
+    <g class="pipe-group flow-path-header-in flow-hidden is-inactive is-uninstalled" data-flow="header-in">
+      <polyline class="pipe-line" points="44,72 44,42 172,42" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <g class="pipe-group flow-path-split-admission flow-hidden is-inactive is-uninstalled" data-flow="split-admission">
+      <polyline class="pipe-line" points="172,42 268,42 268,76" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <g class="pipe-group flow-path-admission flow-hidden is-inactive is-uninstalled" data-flow="admission">
+      <line class="pipe-line" x1="268" y1="112" x2="268" y2="144" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <g class="pipe-group flow-path-split-bypass flow-hidden is-inactive is-uninstalled" data-flow="split-bypass">
+      <line class="pipe-line" x1="172" y1="42" x2="172" y2="167" />
+      <line class="pipe-line" x1="172" y1="203" x2="172" y2="412" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <g class="pipe-group flow-path-feed flow-hidden is-inactive is-uninstalled" data-flow="feed">
+      <line class="pipe-line" x1="44" y1="412" x2="44" y2="380" />
+      <line class="pipe-line" x1="44" y1="344" x2="44" y2="297" />
+      <line class="pipe-line" x1="44" y1="243" x2="44" y2="140" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <g class="pipe-group flow-path-exhaust flow-hidden is-inactive is-uninstalled" data-flow="exhaust">
+      <line class="pipe-line" x1="268" y1="212" x2="268" y2="332" />
+      <line class="pipe-line" x1="268" y1="368" x2="268" y2="412" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <g class="pipe-group flow-path-vent flow-hidden is-inactive is-uninstalled" data-flow="vent">
+      <line class="pipe-line" x1="303" y1="178" x2="310" y2="178" />
+      <line class="pipe-line" x1="346" y1="178" x2="355" y2="178" />
+      <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+    <circle id="split-node" cx="172" cy="42" r="4.5" fill="#ffffff" />
+  </g>
+  <g id="node-sg" class="component steam-generator is-uninstalled" transform="translate(12, 72)">
+    <g class="sg-box">
+      <rect class="sg-card" width="64" height="68" rx="8" />
+      <g class="sg-vessel" stroke-width="1.5" fill="none">
+        <path d="M15,12 C15,5 49,5 49,12 L49,56 C49,63 15,63 15,56 Z" />
+        <line x1="15" y1="16" x2="49" y2="16" stroke-width="2.5" />
+        <line x1="15" y1="52" x2="49" y2="52" stroke-width="2.5" />
+        <path d="M20,16 L20,46 Q22.5,51 25,46 L25,16" />
+        <path d="M29.5,16 L29.5,46 Q32,51 34.5,46 L34.5,16" />
+        <path d="M39,16 L39,46 Q41.5,51 44,46 L44,16" />
+      </g>
+    </g>
+    <rect class="uninstalled-outline" x="-4" y="-4" width="72" height="76" rx="10" />
+  </g>
+  <g id="node-pump" class="component pump is-uninstalled is-stopped" transform="translate(44, 270)">
+    <circle class="pump-housing" r="27" fill="#232933" stroke="#9aa5b4" stroke-width="2.5" />
+    <g class="pump-impeller" fill="#5b6573">
+      <circle r="5" />
+      <polygon points="0,0 -10,-16 4,-17" />
+      <polygon points="0,0 -10,-16 4,-17" transform="rotate(120)" />
+      <polygon points="0,0 -10,-16 4,-17" transform="rotate(240)" />
+    </g>
+    <g class="pump-flow-indicators pump-speed-down" aria-hidden="true">
+      <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-1" transform="translate(16.9, -13.8) rotate(51)" />
+      <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-2" transform="translate(21.8, 0) rotate(90)" />
+      <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-3" transform="translate(16.9, 13.8) rotate(129)" />
+    </g>
+    <g class="pump-flow-indicators pump-speed-up" aria-hidden="true">
+      <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-1" transform="translate(16.9, -13.8) rotate(231)" />
+      <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-2" transform="translate(21.8, 0) rotate(270)" />
+      <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-3" transform="translate(16.9, 13.8) rotate(309)" />
+    </g>
+    <circle class="uninstalled-outline" r="27" />
+  </g>
+  <g id="node-turbine" class="component turbine is-uninstalled" transform="translate(233, 144)">
+    <g class="turbine-box">
+      <rect class="turbine-card" width="70" height="68" rx="8" />
+      <g class="turbine-rotor" transform="translate(35, 34)" stroke-width="1.4" fill="none">
+        <circle r="21" />
+        <circle r="6" />
+        <line x1="0" y1="-6" x2="0" y2="-21" />
+        <line x1="0" y1="6" x2="0" y2="21" />
+        <line x1="-6" y1="0" x2="-21" y2="0" />
+        <line x1="6" y1="0" x2="21" y2="0" />
+        <line x1="-4.2" y1="-4.2" x2="-14.8" y2="-14.8" />
+        <line x1="4.2" y1="4.2" x2="14.8" y2="14.8" />
+        <line x1="-4.2" y1="4.2" x2="-14.8" y2="14.8" />
+        <line x1="4.2" y1="-4.2" x2="14.8" y2="-14.8" />
+      </g>
+    </g>
+    <rect class="uninstalled-outline" x="-4" y="-4" width="78" height="76" rx="10" />
+  </g>
+  <g id="valves-group">
+    <g id="valve-admission" class="component valve" transform="translate(268, 94)">
+      <use href="#valve-v" class="valve-body" />
+    </g>
+    <g id="valve-bypass" class="component valve" transform="translate(172, 185)">
+      <use href="#valve-v" class="valve-body" />
+    </g>
+    <g id="valve-vent" class="component valve" transform="translate(328, 178)">
+      <use href="#valve-h" class="valve-body" />
+    </g>
+    <g id="valve-feed" class="component valve" transform="translate(44, 362)">
+      <use href="#valve-v" class="valve-body" />
+      <g class="valve-chevron valve-chevron-out" aria-hidden="true">
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-9, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-13, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-17, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(9, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(13, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(17, 0) scale(.5, 1.3)" />
+      </g>
+      <g class="valve-chevron valve-chevron-in" aria-hidden="true">
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-9, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-13, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-17, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(9, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(13, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(17, 0) rotate(180) scale(.5, 1.3)" />
+      </g>
+    </g>
+    <g id="valve-exhaust" class="component valve" transform="translate(268, 350)">
+      <use href="#valve-v" class="valve-body" />
+      <g class="valve-chevron valve-chevron-out" aria-hidden="true">
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-9, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-13, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-17, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(9, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(13, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(17, 0) scale(.5, 1.3)" />
+      </g>
+      <g class="valve-chevron valve-chevron-in" aria-hidden="true">
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-9, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-13, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(-17, 0) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(9, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(13, 0) rotate(180) scale(.5, 1.3)" />
+        <path d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" transform="translate(17, 0) rotate(180) scale(.5, 1.3)" />
+      </g>
+    </g>
+  </g>
+  <g id="telemetry-labels" fill="#e6ecf5" font-size="15" font-weight="600">
+    <text id="label-flow" x="115" y="31" text-anchor="middle">0 L/min</text>
+    <text id="label-sg-name" x="119" y="99" text-anchor="middle" fill="#a8b4c4">SG #</text>
+    <text id="label-sg-pressure" x="119" y="122" text-anchor="middle">1.0 bar</text>
+    <text id="label-admission-name" x="246" y="99" text-anchor="end" fill="#a8b4c4" font-size="13">Admission</text>
+    <text id="label-admission-val" class="is-advisory" x="290" y="99" text-anchor="start">UNK%</text>
+    <text id="label-bypass-name" x="150" y="183" text-anchor="end" fill="#a8b4c4">Bypass</text>
+    <text id="label-bypass-val" class="is-advisory" x="150" y="205" text-anchor="end">UNK%</text>
+    <text id="label-pump-name" x="114" y="266" text-anchor="middle" fill="#a8b4c4">Pump #2</text>
+    <text id="label-pump-val" x="114" y="290" text-anchor="middle">OFF</text>
+    <text id="label-pump-ordered" x="114" y="305" text-anchor="middle" fill="#64748b" font-size="10"></text>
+    <text id="label-turbine-name" x="218" y="236" text-anchor="middle" fill="#a8b4c4">Turbine #</text>
+    <g id="turbine-rpm-meter" class="rpm-meter is-offline" transform="translate(189, 239)">
+      <rect class="rpm-meter-segment rpm-offline" width="6" height="6" x="0" />
+      <rect class="rpm-meter-segment" data-position="-1" width="10" height="6" x="8" />
+      <rect class="rpm-meter-segment" data-position="0" width="18" height="6" x="20" />
+      <rect class="rpm-meter-segment" data-position="1" width="10" height="6" x="40" />
+      <rect class="rpm-alert" width="6" height="6" x="52" />
+    </g>
+    <text id="label-turbine-val" x="218" y="259" text-anchor="middle">0 rpm</text>
+    <text id="label-vent-name" x="328" y="156" text-anchor="middle" fill="#a8b4c4">Vent</text>
+    <text id="label-vent-val" class="is-advisory" x="328" y="210" text-anchor="middle">UNK%</text>
+    <text id="label-feed-name" x="72" y="356" text-anchor="start" fill="#a8b4c4">Feed <tspan id="label-feed-designator" class="valve-designator">(A5)</tspan></text>
+    <text id="label-feed-val" class="is-advisory" x="72" y="378" text-anchor="start">UNK%</text>
+    <text id="label-exhaust-name" x="246" y="349" text-anchor="end" fill="#a8b4c4">Exhaust<tspan id="label-exhaust-designator" class="valve-designator" x="246" dy="14">(A6)</tspan></text>
+    <text id="label-exhaust-val" class="is-advisory" x="290" y="355" text-anchor="start">UNK%</text>
+  </g>
+</svg>

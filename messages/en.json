@@ -1,0 +1,13 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"hello_world": "Hello, {name} from en!",
+	"alarms": "Alarms",
+	"active_alarms": "Active alarms: {count}",
+	"no_active_alarms": "No active alarms",
+	"alarm_condenser_section": "Condenser",
+	"alarm_stg_1_return_block_title": "Steam Generator 1 Return Block",
+	"alarm_stg_1_return_block_description": "The return path from Steam Generator 1 is blocked.",
+	"alarm_section_fallback": "{section}",
+	"alarm_title_fallback": "{alarm}",
+	"alarm_description_fallback": "{alarm}"
+}

@@ -1,0 +1,10 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"hello_world": "¡Hola, {name} desde es!",
+	"alarms": "Alarmas",
+	"active_alarms": "Alarmas activas: {count}",
+	"no_active_alarms": "No hay alarmas activas",
+	"alarm_section_fallback": "{section}",
+	"alarm_title_fallback": "{alarm}",
+	"alarm_description_fallback": "{alarm}"
+}
