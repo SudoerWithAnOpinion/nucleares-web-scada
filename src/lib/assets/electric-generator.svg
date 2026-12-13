@@ -1,0 +1,94 @@
+<svg viewBox="6 0 132 388" width="132" height="388" xmlns="http://www.w3.org/2000/svg" font-family="'Chakra Petch', sans-serif">
+  <defs>
+    <style>
+      .col-hdr { font-weight: 700; font-size: 20px; fill: #cbd5e1; letter-spacing: 1px; }
+      .corner-lbl { font-weight: 700; font-size: 8.5px; fill: #cbd5e1; letter-spacing: 0.4px; }
+      .unit-sm { font-weight: 700; font-size: 11px; }
+      .val-pwr { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 1px; }
+      .val-rpm { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 1px; }
+      .val-v { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 0.5px; }
+      .val-hz { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 0.5px; }
+      .val-a { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 0.5px; }
+      .val-pwr, .val-rpm, .val-v, .val-hz, .val-a { text-anchor: end; }
+      .leading-zero { opacity: 0.2; }
+      .value-decimal { fill: #cbd5e1; text-anchor: middle; }
+      .btn-txt { font-weight: 700; font-size: 8.5px; fill: #f8fafc; letter-spacing: 0.4px; }
+      .light-lbl { font-weight: 600; font-size: 8px; fill: #cbd5e1; letter-spacing: 0.1px; }
+      .is-uninstalled .val-pwr,
+      .is-uninstalled .val-rpm,
+      .is-uninstalled .val-v,
+      .is-uninstalled .val-hz,
+      .is-uninstalled .val-a { fill: #facc15; opacity: 0.2; }
+      .breaker-closed #breaker-button-face { fill: #16a34a; }
+      #minimum-torque-light.is-active { fill: #22c55e; }
+      #stable-rpm-light.is-running { fill: #facc15; }
+      #stable-rpm-light.is-stable { fill: #22c55e; }
+    </style>
+  </defs>
+
+  
+  <rect x="6" y="0" width="132" height="388" fill="#1e242b" />
+
+  
+  <text x="72" y="23" text-anchor="middle" class="col-hdr" data-field="generator">GEN 03</text>
+
+  
+  <g transform="translate(10, 32)">
+    <rect x="0" y="0" width="124" height="44" fill="#b91c1c" stroke="#dc2626" stroke-width="2" />
+    <text x="88" y="30" text-anchor="end" class="val-pwr" data-field="power">----</text>
+    <text x="114" y="20" text-anchor="end" class="unit-sm" fill="#4ade80">kW</text>
+    <text x="114" y="36" text-anchor="end" class="unit-sm" fill="#cbd5e1">MW</text>
+  </g>
+
+  
+  <g transform="translate(10, 80)">
+    <rect x="0" y="0" width="124" height="44" fill="#0f172a" stroke="#334155" stroke-width="2" />
+    <text x="88" y="30" text-anchor="end" class="val-rpm" data-field="rpm">----</text>
+    <text x="117" y="39" text-anchor="end" class="corner-lbl">RPM</text>
+  </g>
+
+  
+  <g transform="translate(10, 128)">
+    <rect x="0" y="0" width="124" height="44" fill="#16a34a" stroke="#22c55e" stroke-width="2" />
+    <text x="88" y="29" text-anchor="end" class="val-v" data-field="voltage">-----</text>
+    <text x="117" y="39" text-anchor="end" class="corner-lbl">VOLTS</text>
+  </g>
+
+  
+  <g transform="translate(10, 176)">
+    <rect x="0" y="0" width="124" height="44" fill="#1d4ed8" stroke="#3b82f6" stroke-width="2" />
+    <text x="108" y="29.5" text-anchor="end" class="val-hz" data-field="frequency">--.-</text>
+    <text x="117" y="39" text-anchor="end" class="corner-lbl">HERTZ</text>
+  </g>
+
+  
+  <g transform="translate(10, 224)">
+    <rect x="0" y="0" width="124" height="44" fill="#0f172a" stroke="#334155" stroke-width="2" />
+    <text x="108" y="28.5" text-anchor="end" class="val-a" data-field="current">----.-</text>
+    <text x="117" y="39" text-anchor="end" class="corner-lbl">AMPS</text>
+  </g>
+
+  
+  <g transform="translate(10, 276)">
+    <rect x="0" y="0" width="60" height="42" fill="#0f172a" stroke="#334155" stroke-width="2" />
+    <rect id="breaker-button-face" x="5" y="6" width="50" height="30" fill="#b91c1c" />
+    <text x="30" y="15.5" text-anchor="middle" class="btn-txt">CIRCUIT</text>
+    <text x="30" y="24.5" text-anchor="middle" class="btn-txt">BREAKER</text>
+    <text x="30" y="33.5" text-anchor="middle" class="btn-txt">CLOSE</text>
+    <path d="M 18 58 H 0 V 104 H 60 V 58 H 42" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linejoin="miter" />
+    <circle id="minimum-torque-light" cx="30" cy="58" r="9" fill="#334155" stroke="#64748b" stroke-width="2" />
+    <text x="30" y="78" text-anchor="middle" class="light-lbl">MINIMUM</text>
+    <text x="30" y="88" text-anchor="middle" class="light-lbl">TORQUE</text>
+    <text x="30" y="98" text-anchor="middle" class="light-lbl">REACHED</text>
+  </g>
+
+  <g transform="translate(74, 276)">
+    <rect x="0" y="0" width="60" height="42" fill="#0f172a" stroke="#334155" stroke-width="2" />
+    <rect x="5" y="6" width="50" height="30" fill="#b91c1c" />
+    <text x="30" y="24" text-anchor="middle" class="btn-txt">SYNC</text>
+    <path d="M 18 58 H 0 V 104 H 60 V 58 H 42" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linejoin="miter" />
+    <circle id="stable-rpm-light" cx="30" cy="58" r="9" fill="#334155" stroke="#64748b" stroke-width="2" />
+    <text x="30" y="83" text-anchor="middle" class="light-lbl">STABLE</text>
+    <text x="30" y="93" text-anchor="middle" class="light-lbl">RPM</text>
+  </g>
+</svg>

@@ -1,23 +1,30 @@
 <script lang="ts">
 	import { gameVariables } from '#lib/api/game-api-worker.ts';
 
-	let state = $derived($gameVariables.values.CORE_STATE);
+	let operationMode = $derived(Number($gameVariables.values.CORE_OPERATION_MODE));
+	let alarms = $derived(($gameVariables.values.ALARMS_ACTIVE ?? '').toUpperCase());
+	let scramRequired = $derived(alarms.includes('CONTROL RODS - SCRAM REQUIRED'));
 	let label = $derived(
-		state === '1' || state?.toUpperCase() === 'REACTIVO'
-			? 'REACTIVE'
-			: state === '0' || state?.toUpperCase() === 'NOREACTIVO'
-				? 'INACTIVE'
-				: 'UNKNOWN'
+		scramRequired
+			? 'SCRAM REQUIRED'
+			: operationMode === 2
+				? 'MAXIMUM'
+				: operationMode === 1
+					? 'NOMINAL'
+					: operationMode === 0
+						? 'SHUTDOWN'
+						: 'UNKNOWN'
 	);
-	let isReactive = $derived(label === 'REACTIVE');
-	let isKnown = $derived(label !== 'UNKNOWN');
+	let isNominal = $derived(label === 'NOMINAL');
+	let isMaximum = $derived(label === 'MAXIMUM');
 </script>
 
 <svg
 	xmlns="http://www.w3.org/2000/svg"
 	viewBox="0 0 240 240"
-	class:reactive={isReactive}
-	class:inactive={isKnown && !isReactive}
+	class:nominal={isNominal}
+	class:maximum={isMaximum}
+	class:scram={scramRequired}
 	class="h-[2.835rem] w-auto"
 	aria-label={`Core state ${label}`}
 >
@@ -56,15 +63,46 @@
 		fill: #525252;
 	}
 
+	.nominal .trefoil {
+		fill: #ffd400;
+	}
+
+	.maximum .trefoil {
+		fill: #f97316;
+	}
+
+	.scram .trefoil {
+		fill: #dc2626;
+		animation: meltdown-flash 900ms steps(2, end) infinite;
+	}
+
+	@keyframes meltdown-flash {
+		0%,
+		65% {
+			fill: #dc2626;
+		}
+
+		66%,
+		100% {
+			fill: #ffd400;
+		}
+	}
+
 	.inactive .trefoil {
 		fill: #737373;
 	}
 
-	.reactive .trefoil {
-		fill: #ffd400;
-	}
-
 	.status-ring {
 		stroke: #ffffff;
+	}
+
+	.scram .status-ring {
+		stroke: #dc2626;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.scram .trefoil {
+			animation: none;
+		}
 	}
 </style>

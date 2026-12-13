@@ -48,7 +48,9 @@
 		};
 	}
 
-	let alarms = $derived(parseAlarmList($gameVariables.values.ALARMS_ACTIVE).map(parseAlarm));
+	let alarms = $derived(
+		Array.from(new Set(parseAlarmList($gameVariables.values.ALARMS_ACTIVE))).map(parseAlarm)
+	);
 	let sections = $derived(
 		Array.from(new Set(alarms.map(({ section }) => section))).map((section) => ({
 			section,

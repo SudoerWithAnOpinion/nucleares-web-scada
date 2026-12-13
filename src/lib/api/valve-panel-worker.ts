@@ -1,15 +1,35 @@
 import { readable } from 'svelte/store';
-import { serverConnection, type ServerConnection } from '#lib/stores/server-connection.ts';
+import { get } from 'svelte/store';
+import {
+	markServerConnectionConnected,
+	markServerConnectionDisconnected,
+	markServerConnectionTesting,
+	serverConnection,
+	type ServerConnection
+} from '#lib/stores/server-connection.ts';
 
 interface ValveEntry {
 	Value?: number | string;
 	value?: number | string;
 	Actuator?: string;
 	actuator?: string;
+	State?: {
+		BypassMode?: boolean;
+	};
+	state?: {
+		BypassMode?: boolean;
+		byPassMode?: boolean;
+	};
 }
 
 interface ValvePanel {
 	valves?: Record<string, ValveEntry>;
+}
+
+export interface PanelValveState {
+	opening?: number;
+	actuator?: 'OPEN' | 'CLOSE';
+	bypassMode?: boolean;
 }
 
 export interface CondenserValveState {
@@ -18,11 +38,32 @@ export interface CondenserValveState {
 		{
 			feed?: number;
 			exhaust?: number;
+			vent?: number;
+			admission?: number;
 			feedActuator?: 'OPEN' | 'CLOSE';
 			exhaustActuator?: 'OPEN' | 'CLOSE';
+			ventActuator?: 'OPEN' | 'CLOSE';
+			admissionActuator?: 'OPEN' | 'CLOSE';
+			bypassMode?: boolean;
+			feedBypassMode?: boolean;
+			exhaustBypassMode?: boolean;
+			ventBypassMode?: boolean;
+			admissionBypassMode?: boolean;
 		}
 	>;
+	valves: Record<string, PanelValveState>;
 	error: string | null;
+}
+
+export type CondenserValve = 'feed' | 'exhaust' | 'vent' | 'admission';
+export type ValveOperation = 'OPEN' | 'OFF' | 'CLOSE';
+
+function condenserValveVariable(loop: number, valve: CondenserValve): string {
+	const suffix = loop.toString().padStart(2, '0');
+	if (valve === 'admission') return `VALVULA_ENTRADA_TURBINA_${suffix}`;
+	if (valve === 'vent') return `VALVULA_VENT_TURBINA_${suffix}`;
+	const direction = valve === 'feed' ? 'SALIDA' : 'ENTRADA';
+	return `VALVULA_${direction}_CONDENSADOR_${suffix}`;
 }
 
 function readPercent(panel: ValvePanel, name: string): number | undefined {
@@ -37,6 +78,44 @@ function readActuator(panel: ValvePanel, name: string): 'OPEN' | 'CLOSE' | undef
 	return value === 'OPEN' || value === 'CLOSE' ? value : undefined;
 }
 
+function readBypassMode(panel: ValvePanel, name: string): boolean | undefined {
+	const entry = panel.valves?.[name];
+	const rawValue = entry?.State?.BypassMode ?? entry?.state?.BypassMode ?? entry?.state?.byPassMode;
+	return typeof rawValue === 'boolean' ? rawValue : undefined;
+}
+
+function bypassValveVariable(loop: number): string {
+	return `VALVULA_REF_BYPASS_TUR_CS_${loop.toString().padStart(2, '0')}`;
+}
+
+export async function operatePanelValve(
+	variable: string,
+	operation: ValveOperation
+): Promise<void> {
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating valves.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', `VALVE_${operation}`);
+	url.searchParams.set('value', variable);
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Valve ${operation.toLowerCase()} request returned ${response.status}.`);
+	}
+}
+
+export async function operateCondenserValve(
+	loop: number,
+	valve: CondenserValve,
+	operation: ValveOperation
+): Promise<void> {
+	if (!Number.isInteger(loop) || loop < 1 || loop > 3) {
+		throw new Error(`Invalid condenser loop: ${loop}.`);
+	}
+
+	await operatePanelValve(condenserValveVariable(loop, valve), operation);
+}
+
 async function fetchValvePanel(connection: ServerConnection): Promise<ValvePanel> {
 	const url = new URL(`http://${connection.host}:${connection.port}/`);
 	url.searchParams.set('variable', 'VALVE_PANEL_JSON');
@@ -46,8 +125,10 @@ async function fetchValvePanel(connection: ServerConnection): Promise<ValvePanel
 }
 
 export const condenserValves = readable<CondenserValveState>(
-	{ loops: {}, error: null },
+	{ loops: {}, valves: {}, error: null },
 	(set) => {
+		if (typeof window === 'undefined') return;
+
 		let connection: ServerConnection | null = null;
 		let timeout: number | undefined;
 		let running = false;
@@ -62,22 +143,59 @@ export const condenserValves = readable<CondenserValveState>(
 			running = true;
 			try {
 				const panel = await fetchValvePanel(connection);
+				markServerConnectionConnected();
 				set({
+					valves: Object.fromEntries(
+						Object.keys(panel.valves ?? {}).map((name) => [
+							name,
+							{
+								opening: readPercent(panel, name),
+								actuator: readActuator(panel, name),
+								bypassMode: readBypassMode(panel, name)
+							}
+						])
+					),
 					loops: Object.fromEntries(
 						[1, 2, 3].map((loop) => {
-							const suffix = loop.toString().padStart(2, '0');
 							return [
 								loop,
 								{
-									feed: readPercent(panel, `VALVULA_SALIDA_CONDENSADOR_${suffix}`),
-									exhaust: readPercent(panel, `VALVULA_ENTRADA_CONDENSADOR_${suffix}`),
+									feed: readPercent(panel, condenserValveVariable(loop, 'feed')),
+									exhaust: readPercent(panel, condenserValveVariable(loop, 'exhaust')),
 									feedActuator: readActuator(
 										panel,
-										`VALVULA_SALIDA_CONDENSADOR_${suffix}`
+										condenserValveVariable(loop, 'feed')
 									),
 									exhaustActuator: readActuator(
 										panel,
-										`VALVULA_ENTRADA_CONDENSADOR_${suffix}`
+										condenserValveVariable(loop, 'exhaust')
+									),
+									vent: readPercent(panel, condenserValveVariable(loop, 'vent')),
+									ventActuator: readActuator(panel, condenserValveVariable(loop, 'vent')),
+									admission: readPercent(
+										panel,
+										condenserValveVariable(loop, 'admission')
+									),
+									admissionActuator: readActuator(
+										panel,
+										condenserValveVariable(loop, 'admission')
+									),
+									bypassMode: readBypassMode(panel, bypassValveVariable(loop)),
+									feedBypassMode: readBypassMode(
+										panel,
+										condenserValveVariable(loop, 'feed')
+									),
+									exhaustBypassMode: readBypassMode(
+										panel,
+										condenserValveVariable(loop, 'exhaust')
+									),
+									ventBypassMode: readBypassMode(
+										panel,
+										condenserValveVariable(loop, 'vent')
+									),
+									admissionBypassMode: readBypassMode(
+										panel,
+										condenserValveVariable(loop, 'admission')
 									)
 								}
 							];
@@ -86,8 +204,10 @@ export const condenserValves = readable<CondenserValveState>(
 					error: null
 				});
 			} catch (error) {
+				markServerConnectionDisconnected();
 				set({
 					loops: {},
+					valves: {},
 					error: error instanceof Error ? error.message : 'Could not read valve panel.'
 				});
 			} finally {
@@ -99,7 +219,9 @@ export const condenserValves = readable<CondenserValveState>(
 		const unsubscribe = serverConnection.subscribe((nextConnection) => {
 			connection = nextConnection;
 			window.clearTimeout(timeout);
-			set({ loops: {}, error: null });
+			if (nextConnection) markServerConnectionTesting();
+			else markServerConnectionDisconnected();
+			set({ loops: {}, valves: {}, error: null });
 			void poll();
 		});
 

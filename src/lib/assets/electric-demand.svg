@@ -1,0 +1,41 @@
+<svg viewBox="6 0 132 388" width="132" height="388" xmlns="http://www.w3.org/2000/svg" font-family="'Chakra Petch', sans-serif">
+  <defs>
+    <style>
+      .col-hdr { font-weight: 700; font-size: 20px; fill: #cbd5e1; letter-spacing: 1px; }
+      .corner-lbl { font-weight: 700; font-size: 8.5px; fill: #cbd5e1; letter-spacing: 0.4px; }
+      .unit-sm { font-weight: 700; font-size: 11px; }
+      .val-pwr { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 1px; }
+      .val-v { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 0.5px; }
+      .val-hz { font-variant-numeric: tabular-nums; font-weight: 400; font-size: 25px; fill: #facc15; letter-spacing: 0.5px; }
+      .val-pwr, .val-v, .val-hz { text-anchor: end; }
+      .leading-zero { opacity: 0.2; }
+    </style>
+  </defs>
+
+  <rect x="6" y="0" width="132" height="388" fill="#1e242b" />
+
+  <text x="72" y="23" text-anchor="middle" class="col-hdr" data-field="grid">GRID</text>
+
+  <g transform="translate(10, 32)">
+    <rect x="0" y="0" width="124" height="44" fill="#b91c1c" stroke="#dc2626" stroke-width="2" />
+    <text x="88" y="30" text-anchor="end" class="val-pwr" data-field="power">????</text>
+    <text x="114" y="20" text-anchor="end" class="unit-sm" fill="#4ade80">kW</text>
+    <text x="114" y="36" text-anchor="end" class="unit-sm" fill="#cbd5e1">MW</text>
+  </g>
+
+  <g transform="translate(10, 80)">
+    <rect x="0" y="0" width="124" height="44" fill="#0f172a" stroke="#334155" stroke-width="2" />
+  </g>
+
+  <g transform="translate(10, 128)">
+    <rect x="0" y="0" width="124" height="44" fill="#16a34a" stroke="#22c55e" stroke-width="2" />
+    <text x="88" y="29" text-anchor="end" class="val-v" data-field="voltage">22000</text>
+    <text x="117" y="39" text-anchor="end" class="corner-lbl">VOLTS</text>
+  </g>
+
+  <g transform="translate(10, 176)">
+    <rect x="0" y="0" width="124" height="44" fill="#1d4ed8" stroke="#3b82f6" stroke-width="2" />
+    <text x="108" y="29.5" text-anchor="end" class="val-hz" data-field="frequency">50.0</text>
+    <text x="117" y="39" text-anchor="end" class="corner-lbl">HERTZ</text>
+  </g>
+</svg>

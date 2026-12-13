@@ -9,10 +9,13 @@
 	import { page } from '$app/state';
 	import AlarmList from '#lib/components/game-state/AlarmList.svelte';
 	import CoreState from '#lib/components/game-state/CoreState.svelte';
+	import CriticalEvents from '#lib/components/game-state/CriticalEvents.svelte';
 	import SimSpeed from '#lib/components/game-state/SimSpeed.svelte';
 	import {
 		loadServerConnection,
 		saveServerConnection,
+		serverConnectionLost,
+		serverConnectionState,
 		testServerConnection,
 		validateServerConnection
 	} from '#lib/stores/server-connection.ts';
@@ -20,8 +23,8 @@
 	let host = $state('localhost');
 	let port = $state('8785');
 	let message = $state('');
-	let connectionState = $state<'connected' | 'disconnected' | 'testing'>('disconnected');
 	let isHome = $derived(/^\/(?:en|es)?\/?$/.test(page.url.pathname));
+	let isPlant = $derived(/\/plant(?:\/|$)/.test(page.url.pathname.replace(/\/$/, '')));
 	let isReactorCore = $derived(/\/reactor-core(?:\/|$)/.test(page.url.pathname.replace(/\/$/, '')));
 	let isSteamGenerator = $derived(
 		/\/steam-generator(?:\/|$)/.test(page.url.pathname.replace(/\/$/, ''))
@@ -46,9 +49,7 @@
 	});
 
 	async function testConnection(connection: ReturnType<typeof validateServerConnection>) {
-		connectionState = 'testing';
-		const connected = await testServerConnection(connection);
-		connectionState = connected ? 'connected' : 'disconnected';
+		await testServerConnection(connection);
 	}
 
 	async function handleSubmit(event: SubmitEvent) {
@@ -61,7 +62,7 @@
 			message = 'Server connection saved. Testing connection...';
 			await testConnection(connection);
 			message =
-				connectionState === 'connected'
+				$serverConnectionState === 'connected'
 					? 'Server connection saved and reachable.'
 					: 'Server connection saved, but the server is not reachable.';
 		} catch (error) {
@@ -85,15 +86,25 @@
 				<div class="flex items-center gap-1">
 					<details class="relative">
 						<summary
-							class="server-status cursor-pointer select-none border px-1 py-0 text-[0.6rem] font-medium uppercase leading-4 transition-colors {connectionState ===
+							class="server-status cursor-pointer select-none border px-1 py-0 text-[0.6rem] font-medium uppercase leading-4 transition-colors {$serverConnectionState ===
 							'connected'
 								? 'border-green-500 bg-green-950 text-green-300'
-								: connectionState === 'testing'
-									? 'border-amber-400 bg-amber-950 text-amber-300'
-									: 'border-neutral-700 bg-neutral-800 text-neutral-300'}"
-							aria-label={`Server connection ${connectionState}`}
+								: $serverConnectionLost
+									? 'border-orange-500 bg-orange-950 text-orange-300'
+									: $serverConnectionState === 'testing'
+										? 'border-amber-400 bg-amber-950 text-amber-300'
+										: 'border-neutral-700 bg-neutral-800 text-neutral-300'}"
+							aria-label={`Server connection ${$serverConnectionState}`}
 						>
-							Server {connectionState === 'connected' ? '●' : '○'}
+							Server
+							<span
+								class="connection-dot"
+								class:is-connected={$serverConnectionState === 'connected'}
+								class:is-lost={$serverConnectionLost}
+								aria-hidden="true"
+							>
+								{$serverConnectionState === 'testing' ? '○' : '●'}
+							</span>
 						</summary>
 						<form
 							onsubmit={handleSubmit}
@@ -140,10 +151,10 @@
 
 							<button
 								type="submit"
-								disabled={connectionState === 'testing'}
+								disabled={$serverConnectionState === 'testing'}
 								class="w-full bg-amber-400 px-3 py-2 font-semibold uppercase text-neutral-950 transition-colors hover:bg-amber-300 disabled:cursor-wait disabled:opacity-60"
 							>
-								{connectionState === 'testing' ? 'Testing...' : 'Save connection'}
+								{$serverConnectionState === 'testing' ? 'Testing...' : 'Save connection'}
 							</button>
 
 							{#if message}
@@ -159,7 +170,21 @@
 
 		<nav aria-label="Main navigation" class="ml-auto flex items-center gap-6">
 			<a
-				href={resolve('/reactor-core')}
+				href={resolve('/plant/loop-overview')}
+				aria-current={isPlant ? 'page' : undefined}
+				class="flex items-center gap-3 border-b-2 pb-1 text-left text-base font-semibold uppercase leading-tight tracking-wide text-white no-underline transition-colors hover:text-amber-400 {isReactorCore
+					? 'border-amber-400'
+					: 'border-transparent'}"
+			>
+				<img src={reactorCoreIcon} alt="" aria-hidden="true" class="h-10 w-auto" />
+				<span>
+					<span class="block">Plant</span>
+					<span class="block">Overview</span>
+				</span>
+			</a>
+
+			<a
+				href={resolve('/reactor-core/pri-circuit-diagram')}
 				aria-current={isReactorCore ? 'page' : undefined}
 				class="flex items-center gap-3 border-b-2 pb-1 text-left text-base font-semibold uppercase leading-tight tracking-wide text-white no-underline transition-colors hover:text-amber-400 {isReactorCore
 					? 'border-amber-400'
@@ -187,7 +212,7 @@
 			</a>
 
 			<a
-				href={resolve('/power-generation')}
+				href={resolve('/power-generation/power-panel')}
 				aria-current={isPowerGeneration ? 'page' : undefined}
 				class="flex items-center gap-3 border-b-2 pb-1 text-left text-base font-semibold uppercase leading-tight tracking-wide text-white no-underline transition-colors hover:text-amber-400 {isPowerGeneration
 					? 'border-amber-400'
@@ -216,9 +241,32 @@
 	</div>
 </header>
 
+<CriticalEvents />
+
 <style>
 	.server-status {
 		list-style: none;
+	}
+
+	.connection-dot.is-connected {
+		color: #86efac;
+	}
+
+	.connection-dot.is-lost {
+		color: #ef4444;
+		animation: connection-error-flash 1s steps(2, end) infinite;
+	}
+
+	@keyframes connection-error-flash {
+		50% {
+			opacity: 0.25;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.connection-dot.is-lost {
+			animation: none;
+		}
 	}
 
 	.server-status::-webkit-details-marker {

@@ -14,7 +14,7 @@ export interface SteamGeneratorDiagramState {
 	valvesOpen: Record<string, boolean | undefined>;
 	valveOpening: Record<string, number | undefined>;
 	valveActuator: Record<string, 'OPEN' | 'CLOSE' | undefined>;
-	sg: DiagramComponentState & { pressure?: string };
+	sg: DiagramComponentState & { pressure?: string; pressureValue?: number };
 	pump: DiagramComponentState & {
 		status?: string;
 		speedPct?: number;
@@ -24,6 +24,11 @@ export interface SteamGeneratorDiagramState {
 	};
 	turbine: DiagramComponentState & { rpm?: string; torque?: number };
 	turbineInstalled?: boolean;
+	bypassMode?: boolean;
+	feedBypassMode?: boolean;
+	exhaustBypassMode?: boolean;
+	ventBypassMode?: boolean;
+	admissionBypassMode?: boolean;
 	headerFlowText?: string;
 	admissionText?: string;
 	bypassText?: string;
@@ -85,7 +90,7 @@ function setPaddedPercentText(svg: SVGSVGElement, id: string, value: string | un
 	if (value === undefined) return setText(svg, id, value);
 
 	const element = svg.querySelector<SVGTextElement>(`#${id}`);
-	const match = value.match(/^(.*?)(0*)([1-9]\d*|0)(%| %.*)?$/);
+	const match = value.match(/^(.*?)(0*)([1-9]\d*(?:\.\d+)?|0(?:\.\d+)?)(%| %.*| .*?)?$/);
 	if (!element || !match) return setText(svg, id, value);
 
 	const [, prefix, leadingZeros, digits, suffix = ''] = match;
@@ -108,6 +113,7 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 	state
 ) => {
 	let previousRpm: number | undefined;
+	let turbineTrend: 'stable' | 'rising' | 'falling' = 'stable';
 	const update = (nextState: SteamGeneratorDiagramState) => {
 		const svg = node.querySelector('svg');
 		if (!svg) return;
@@ -187,7 +193,7 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 
 		setText(svg, 'label-flow', nextState.headerFlowText);
 		setText(svg, 'label-sg-name', `SG ${nextState.loop}`);
-		setText(
+		setPaddedPercentText(
 			svg,
 			'label-sg-pressure',
 			nextState.sg.uninstalled === false ? nextState.sg.pressure ?? '0.0 BAR' : 'NOT INSTALLED'
@@ -196,6 +202,18 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 			svg.querySelector('#label-sg-pressure'),
 			'is-advisory',
 			nextState.sg.uninstalled !== false
+		);
+		const pressureInstalled = nextState.sg.uninstalled === false;
+		const pressure = nextState.sg.pressureValue;
+		toggleClass(
+			svg.querySelector('#sg-pressure-high-warning'),
+			'is-visible',
+			pressureInstalled && pressure !== undefined && pressure > 90
+		);
+		toggleClass(
+			svg.querySelector('#sg-pressure-low-warning'),
+			'is-visible',
+			pressureInstalled && pressure !== undefined && pressure < 30
 		);
 		setPaddedPercentText(svg, 'label-admission-val', nextState.admissionText);
 		setPaddedPercentText(svg, 'label-bypass-val', nextState.bypassText);
@@ -209,9 +227,30 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 			'is-advisory',
 			nextState.valveOpening.bypass === undefined
 		);
+		toggleClass(svg.querySelector('#bypass-override-indicator'), 'is-active', Boolean(nextState.bypassMode));
+		toggleClass(
+			svg.querySelector('#feed-bypass-indicator'),
+			'is-active',
+			Boolean(nextState.feedBypassMode)
+		);
+		toggleClass(
+			svg.querySelector('#exhaust-bypass-indicator'),
+			'is-active',
+			Boolean(nextState.exhaustBypassMode)
+		);
+		toggleClass(
+			svg.querySelector('#vent-bypass-indicator'),
+			'is-active',
+			Boolean(nextState.ventBypassMode)
+		);
+		toggleClass(
+			svg.querySelector('#admission-bypass-indicator'),
+			'is-active',
+			Boolean(nextState.admissionBypassMode)
+		);
 		setText(svg, 'label-pump-name', `Pump ${nextState.loop}2`);
-		setText(svg, 'label-feed-designator', `(${nextState.loop}5)`);
-		setText(svg, 'label-exhaust-designator', `(${nextState.loop}6)`);
+		setText(svg, 'label-feed-designator', `(${nextState.loop}6)`);
+		setText(svg, 'label-exhaust-designator', `(${nextState.loop}5)`);
 		setPaddedPercentText(
 			svg,
 			'label-pump-val',
@@ -228,8 +267,13 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 		setText(svg, 'label-turbine-name', `Turbine ${nextState.loop}`);
 		const rpm = Number.parseFloat(nextState.turbine.rpm ?? '');
 		const delta = Number.isFinite(rpm) ? rpm - (previousRpm ?? rpm) : 0;
-		const turbineTrend =
-			Math.abs(delta) < 2 ? 'stable' : delta > 0 ? 'rising' : 'falling';
+		if (!Number.isFinite(rpm) || rpm <= 0) {
+			turbineTrend = 'stable';
+		} else if (delta >= 2) {
+			turbineTrend = 'rising';
+		} else if (delta <= -2) {
+			turbineTrend = 'falling';
+		}
 		previousRpm = Number.isFinite(rpm) ? rpm : undefined;
 		const rpmMeter = svg.querySelector<SVGGElement>('#turbine-rpm-meter');
 		const turbineOffline = !Number.isFinite(rpm) || rpm <= 0;
@@ -271,7 +315,12 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 				(nextState.turbineInstalled === true &&
 					!Number.isFinite(Number.parseFloat(nextState.turbine.rpm ?? '')))
 		);
-		setText(svg, 'label-vent-val', nextState.ventText);
+		setPaddedPercentText(svg, 'label-vent-val', nextState.ventText);
+		toggleClass(
+			svg.querySelector('#label-vent-val'),
+			'is-advisory',
+			nextState.valveOpening.vent === undefined
+		);
 		setPaddedPercentText(svg, 'label-feed-val', nextState.feedText);
 		setPaddedPercentText(svg, 'label-exhaust-val', nextState.exhaustText);
 		toggleClass(

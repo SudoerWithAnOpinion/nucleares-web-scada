@@ -30,6 +30,8 @@ export interface PrimaryCircuitDiagramState {
 	pipeInstalled: Partial<Record<PrimaryFlowKey, boolean>>;
 	pipeDestroyed: Partial<Record<PrimaryFlowKey, boolean>>;
 	valves: Record<string, number | undefined>;
+	valveActuators: Record<string, 'OPEN' | 'CLOSE' | undefined>;
+	valveBypassed: Record<string, boolean | undefined>;
 	components: Record<string, PrimaryComponentState | undefined>;
 	pumps: Record<string, PrimaryPumpState | undefined>;
 	flows: Record<string, number | undefined>;
@@ -139,6 +141,8 @@ export const applyPrimaryCircuitDiagramState: Action<
 			const name = valve.id.replace(/^valve-/, '');
 			const opening = nextState.valves[name];
 			toggleClass(valve, 'is-open', opening !== undefined && opening > 0);
+			toggleClass(valve, 'is-opening', nextState.valveActuators[name] === 'OPEN');
+			toggleClass(valve, 'is-closing', nextState.valveActuators[name] === 'CLOSE');
 			valve.style.setProperty('--valve-fill', opening === undefined ? '#64748b' : valveColor(opening));
 			setValveText(svg, `label-${name}-val`, opening);
 		}

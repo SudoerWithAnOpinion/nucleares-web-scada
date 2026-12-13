@@ -30,6 +30,40 @@
     .valve.is-open .valve-body {
       fill: var(--valve-fill, #43b572);
     }
+    .valve-motion {
+      display: none;
+    }
+    .valve.is-opening .valve-opening,
+    .valve.is-closing .valve-closing {
+      display: block;
+    }
+    .valve-opening { fill: #38bdf8; }
+    .valve-closing { fill: #f59e0b; }
+    #valve-motion-open-shape > use,
+    #valve-motion-close-shape > use {
+      animation: valve-motion-flash 1.08s ease-in-out infinite;
+      opacity: .25;
+    }
+    #valve-motion-open-shape > use:nth-child(1),
+    #valve-motion-open-shape > use:nth-child(4) { animation-delay: -270ms; }
+    #valve-motion-open-shape > use:nth-child(2),
+    #valve-motion-open-shape > use:nth-child(5) { animation-delay: 0ms; }
+    #valve-motion-open-shape > use:nth-child(3),
+    #valve-motion-open-shape > use:nth-child(6) { animation-delay: 270ms; }
+    #valve-motion-close-shape > use:nth-child(1),
+    #valve-motion-close-shape > use:nth-child(4) { animation-delay: 270ms; }
+    #valve-motion-close-shape > use:nth-child(2),
+    #valve-motion-close-shape > use:nth-child(5) { animation-delay: 0ms; }
+    #valve-motion-close-shape > use:nth-child(3),
+    #valve-motion-close-shape > use:nth-child(6) { animation-delay: -270ms; }
+    @media (prefers-reduced-motion: reduce) {
+      #valve-motion-open-shape > use,
+      #valve-motion-close-shape > use { animation: none; opacity: 1; }
+    }
+    @keyframes valve-motion-flash {
+      0%, 65%, 100% { opacity: .25; }
+      25%, 35% { opacity: 1; }
+    }
     .pump-impeller {
       transform-origin: 0px 0px;
       animation: impeller-spin 1.1s linear infinite;
@@ -190,6 +224,9 @@
       opacity: 0.55;
       font-size: 10px;
     }
+    .label-val {
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 
   <defs>
@@ -203,6 +240,22 @@
     </g>
     <polygon id="flow-triangle" points="0,-4 -3.5,3 3.5,3" />
     <path id="curved-chevron-shape" d="M -3.4,-4.4 A 21.8,21.8 0 0,1 1.6,-4.4 L 6.8,0 L 1.6,4.4 A 21.8,21.8 0 0,1 -3.4,4.4 L 1.2,0 Z" />
+    <g id="valve-motion-open-shape">
+      <use href="#curved-chevron-shape" transform="translate(-9 0) rotate(180) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(-13 0) rotate(180) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(-17 0) rotate(180) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(9 0) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(13 0) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(17 0) scale(.5 1.3)" />
+    </g>
+    <g id="valve-motion-close-shape">
+      <use href="#curved-chevron-shape" transform="translate(-9 0) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(-13 0) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(-17 0) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(9 0) rotate(180) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(13 0) rotate(180) scale(.5 1.3)" />
+      <use href="#curved-chevron-shape" transform="translate(17 0) rotate(180) scale(.5 1.3)" />
+    </g>
   </defs>
 
   <rect y="45" width="1000" height="410" fill="#0d1117" />
@@ -438,30 +491,48 @@
     </g>
     <g id="valve-sg-a-outlet" class="component valve" transform="translate(256, 86)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-a-suction" class="component valve" transform="translate(185, 188)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-a-inlet" class="component valve" transform="translate(367, 188)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-b-outlet" class="component valve" transform="translate(664, 86)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-b-inlet" class="component valve" transform="translate(533, 188)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-b-suction" class="component valve" transform="translate(715, 188)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-c-outlet" class="component valve is-open" transform="translate(417, 284)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-c-suction" class="component valve is-open" transform="translate(241, 394)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-sg-c-inlet" class="component valve is-open" transform="translate(419, 394)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-letdown" class="component valve" transform="translate(617, 284)">
       <use href="#valve-h" class="valve-body" />

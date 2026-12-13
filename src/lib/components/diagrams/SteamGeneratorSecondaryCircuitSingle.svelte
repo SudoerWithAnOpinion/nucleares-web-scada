@@ -2,7 +2,12 @@
 	import rawSvg from '#lib/assets/steam-generator-loop.svg?raw';
 	import { parseGameBoolean } from '#lib/api/game-api.ts';
 	import { gameVariables } from '#lib/api/game-api-worker.ts';
-	import { condenserValves } from '#lib/api/valve-panel-worker.ts';
+	import {
+		condenserValves,
+		operateCondenserValve,
+		type CondenserValve,
+		type ValveOperation
+	} from '#lib/api/valve-panel-worker.ts';
 	import { applySteamGeneratorDiagramState } from './steam-generator-diagram-state';
 
 	export type FlowKey =
@@ -28,7 +33,7 @@
 			feed?: boolean;
 			exhaust?: boolean;
 		};
-		sg?: ComponentState & { pressure?: string };
+		sg?: ComponentState & { pressure?: string; pressureValue?: number };
 		pump?: ComponentState & {
 			status?: string;
 			speedPct?: number;
@@ -129,7 +134,12 @@
 		if (rawValue === undefined) return undefined;
 
 		const value = Number(rawValue);
-		return Number.isFinite(value) ? `${value.toFixed(1)} BAR` : undefined;
+		return Number.isFinite(value) ? `${value.toFixed(1).padStart(5, '0')} BAR` : undefined;
+	});
+	let steamGeneratorPressureValue = $derived.by(() => {
+		const rawValue = $gameVariables.values[pressureVariable];
+		const value = rawValue === undefined ? NaN : Number(rawValue);
+		return Number.isFinite(value) ? value : sg.pressureValue;
 	});
 	let steamGeneratorInstalled = $derived.by(() => {
 		const rawValue = $gameVariables.values[pressureVariable];
@@ -151,7 +161,8 @@
 	let apiSteamGenerator = $derived({
 		...sg,
 		uninstalled: steamGeneratorInstalled === undefined ? sg.uninstalled : !steamGeneratorInstalled,
-		pressure: steamGeneratorPressure
+		pressure: steamGeneratorPressure,
+		pressureValue: steamGeneratorPressureValue
 	});
 	let apiPump = $derived({
 		...pump,
@@ -196,38 +207,55 @@
 		destroyedPipes,
 		valvesOpen: {
 			...valvesOpen,
-			admission: admissionOpening === undefined ? valvesOpen.admission : admissionOpening > 0,
+			admission:
+				condenserLoopValves.admission !== undefined
+					? condenserLoopValves.admission > 0
+					: admissionOpening === undefined
+						? valvesOpen.admission
+						: admissionOpening > 0,
 			bypass: bypassOpening === undefined ? valvesOpen.bypass : bypassOpening > 0,
 			feed: condenserLoopValves.feed !== undefined ? condenserLoopValves.feed > 0 : valvesOpen.feed,
 			exhaust:
 				condenserLoopValves.exhaust !== undefined
 					? condenserLoopValves.exhaust > 0
-					: valvesOpen.exhaust
+					: valvesOpen.exhaust,
+			vent: condenserLoopValves.vent !== undefined ? condenserLoopValves.vent > 0 : valvesOpen.vent
 		},
 		valveOpening: {
-			admission: admissionOpening,
+			admission: condenserLoopValves.admission ?? admissionOpening,
 			bypass: bypassOpening,
 			feed: condenserLoopValves.feed,
-			exhaust: condenserLoopValves.exhaust
+			exhaust: condenserLoopValves.exhaust,
+			vent: condenserLoopValves.vent
 		},
 		valveActuator: {
 			feed: condenserLoopValves.feedActuator,
-			exhaust: condenserLoopValves.exhaustActuator
+			exhaust: condenserLoopValves.exhaustActuator,
+			vent: condenserLoopValves.ventActuator,
+			admission: condenserLoopValves.admissionActuator
 		},
 		sg: apiSteamGenerator,
 		pump: apiPump,
 		turbine: apiTurbine,
 		turbineInstalled,
+		bypassMode: condenserLoopValves.bypassMode,
+		feedBypassMode: condenserLoopValves.feedBypassMode,
+		exhaustBypassMode: condenserLoopValves.exhaustBypassMode,
+		ventBypassMode: condenserLoopValves.ventBypassMode,
+		admissionBypassMode: condenserLoopValves.admissionBypassMode,
 		headerFlowText,
 		admissionText:
-			admissionOpening === undefined
+			(condenserLoopValves.admission ?? admissionOpening) === undefined
 				? 'UNK%'
-				: `${Math.round(admissionOpening).toString().padStart(3, '0')} %`,
+				: `${Math.round(condenserLoopValves.admission ?? admissionOpening!).toString().padStart(3, '0')} %`,
 		bypassText:
 			bypassOpening === undefined
 				? 'UNK%'
 				: `${Math.round(bypassOpening).toString().padStart(3, '0')} %`,
-		ventText,
+		ventText:
+			condenserLoopValves.vent === undefined
+				? 'UNK%'
+				: `${Math.round(condenserLoopValves.vent).toString().padStart(3, '0')} %`,
 		feedText:
 			condenserLoopValves.feed === undefined
 				? 'UNK%'
@@ -237,11 +265,151 @@
 				? 'UNK%'
 				: `${Math.round(condenserLoopValves.exhaust).toString().padStart(3, '0')} %`
 	});
+
+	type ValveMenu = {
+		valve: CondenserValve;
+		x: number;
+		y: number;
+	};
+
+	let valveMenu = $state<ValveMenu | null>(null);
+	let valveOperationPending = $state(false);
+	let valveOperationError = $state('');
+	let activeValveOperation = $derived.by(() => {
+		if (!valveMenu) return undefined;
+		const valve = valveMenu.valve;
+		return (
+			condenserLoopValves[
+				valve === 'feed'
+					? 'feedActuator'
+					: valve === 'exhaust'
+						? 'exhaustActuator'
+						: valve === 'vent'
+							? 'ventActuator'
+							: 'admissionActuator'
+			] ?? 'OFF'
+		);
+	});
+	let activeValveBypassed = $derived.by(() => {
+		if (!valveMenu) return false;
+		return Boolean(
+			condenserLoopValves[
+				valveMenu.valve === 'feed'
+					? 'feedBypassMode'
+					: valveMenu.valve === 'exhaust'
+						? 'exhaustBypassMode'
+						: valveMenu.valve === 'vent'
+							? 'ventBypassMode'
+							: 'admissionBypassMode'
+			]
+		);
+	});
+
+	function showValveMenu(event: MouseEvent) {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+
+		const valveElement = target.closest(
+			'#valve-feed, #valve-exhaust, #valve-vent, #valve-admission'
+		);
+		if (!valveElement) return;
+
+		event.preventDefault();
+		valveOperationError = '';
+		valveMenu = {
+			valve:
+				valveElement.id === 'valve-feed'
+					? 'feed'
+					: valveElement.id === 'valve-exhaust'
+						? 'exhaust'
+						: valveElement.id === 'valve-vent'
+							? 'vent'
+							: 'admission',
+			x: Math.min(event.clientX, window.innerWidth - 190),
+			y: Math.min(event.clientY, window.innerHeight - 210)
+		};
+	}
+
+	async function operateValve(operation: ValveOperation) {
+		if (!valveMenu || valveOperationPending) return;
+
+		const valve = valveMenu.valve;
+		valveOperationPending = true;
+		valveOperationError = '';
+		try {
+			await operateCondenserValve(condenserLoop, valve, operation);
+			valveMenu = null;
+		} catch (error) {
+			valveOperationError = error instanceof Error ? error.message : 'Valve operation failed.';
+		} finally {
+			valveOperationPending = false;
+		}
+	}
+
+	function handleWindowClick(event: MouseEvent) {
+		if (
+			valveMenu &&
+			event.target instanceof Element &&
+			!event.target.closest('.valve-context-menu')
+		) {
+			valveMenu = null;
+		}
+	}
 </script>
 
-<div class="schematic-wrapper" use:applySteamGeneratorDiagramState={diagramState}>
+<svelte:window onclick={handleWindowClick} onkeydown={(event) => event.key === 'Escape' && (valveMenu = null)} />
+
+<div
+	class="schematic-wrapper"
+	use:applySteamGeneratorDiagramState={diagramState}
+	oncontextmenu={showValveMenu}
+>
 	{@html rawSvg}
 </div>
+
+{#if valveMenu}
+	<div
+		class="valve-context-menu"
+		role="menu"
+		aria-label={`${valveMenu.valve} valve operations`}
+		style:left={`${valveMenu.x}px`}
+		style:top={`${valveMenu.y}px`}
+	>
+		<div class="valve-menu-name">
+			<span>
+				{loop}{valveMenu.valve === 'exhaust'
+					? 5
+					: valveMenu.valve === 'feed'
+						? 6
+						: valveMenu.valve === 'vent'
+							? 7
+							: 8}
+			</span>
+			<span class="capitalize">{valveMenu.valve}</span>
+		</div>
+		<div class="valve-menu-divider"></div>
+		<div class="valve-menu-heading">
+			<span>Operations</span>
+			{#if activeValveBypassed}
+				<span class="valve-menu-bypassed">[BYPASSED]</span>
+			{/if}
+		</div>
+		{#each ['OPEN', 'OFF', 'CLOSE'] as operation}
+			<button
+				type="button"
+				role="menuitem"
+				disabled={valveOperationPending}
+				onclick={() => operateValve(operation as ValveOperation)}
+			>
+				<span class="valve-menu-state" class:is-active={activeValveOperation === operation}></span>
+				<span>{operation}</span>
+			</button>
+		{/each}
+		{#if valveOperationError}
+			<p class="valve-menu-error" role="alert">{valveOperationError}</p>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.schematic-wrapper {
@@ -258,5 +426,107 @@
 		max-width: 100%;
 		max-height: 100%;
 		display: block;
+	}
+
+	.schematic-wrapper :global(#valve-feed),
+	.schematic-wrapper :global(#valve-exhaust),
+	.schematic-wrapper :global(#valve-vent),
+	.schematic-wrapper :global(#valve-admission) {
+		cursor: context-menu;
+	}
+
+	.valve-context-menu {
+		position: fixed;
+		z-index: 50;
+		width: 176px;
+		padding: 8px;
+		border: 1px solid #475569;
+		border-radius: 0;
+		background: #1e293b;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+		color: #e2e8f0;
+		font-family: 'Chakra Petch', sans-serif;
+	}
+
+	.valve-menu-name {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 3px 6px;
+		font-size: 13px;
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+
+	.valve-menu-name span:last-child {
+		color: #94a3b8;
+	}
+
+	.valve-menu-divider {
+		height: 1px;
+		margin: 6px 0;
+		background: #475569;
+	}
+
+	.valve-menu-heading {
+		display: flex;
+		justify-content: space-between;
+		padding: 2px 6px 5px;
+		color: #94a3b8;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.valve-menu-bypassed {
+		color: #facc15;
+	}
+
+	.valve-context-menu button {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		padding: 5px 14px;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: #e2e8f0;
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		text-align: left;
+	}
+
+	.valve-context-menu button:hover,
+	.valve-context-menu button:focus-visible {
+		background: #334155;
+		outline: none;
+	}
+
+	.valve-context-menu button:disabled {
+		cursor: wait;
+		opacity: 0.5;
+	}
+
+	.valve-menu-state {
+		width: 7px;
+		height: 7px;
+		flex: 0 0 7px;
+		border-radius: 50%;
+		background: transparent;
+	}
+
+	.valve-menu-state.is-active {
+		background: #facc15;
+		box-shadow: 0 0 5px rgb(250 204 21 / 55%);
+	}
+
+	.valve-menu-error {
+		margin: 6px 6px 2px;
+		color: #fca5a5;
+		font-size: 11px;
+		line-height: 1.25;
 	}
 </style>

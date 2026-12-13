@@ -1,0 +1,36 @@
+<svg viewBox="0 0 100 100" width="64" height="64" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  
+  <rect x="0" y="0" width="100" height="100" rx="16" ry="16" fill="#e6ebf0" />
+
+  <g fill="none" stroke="#121619" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    
+    <rect x="33" y="12" width="34" height="36" rx="4" />
+    <line x1="33" y1="19" x2="67" y2="19" />
+    <line x1="41" y1="19" x2="41" y2="48" />
+    <line x1="48" y1="19" x2="48" y2="48" />
+    <line x1="55" y1="19" x2="55" y2="48" />
+    <line x1="61" y1="19" x2="61" y2="48" />
+
+    
+    <line x1="40" y1="48" x2="40" y2="57" />
+    <line x1="60" y1="48" x2="60" y2="57" />
+
+    
+    <rect x="31" y="52" width="5" height="5" rx="1" />
+    <rect x="64" y="52" width="5" height="5" rx="1" />
+
+    
+    <rect x="27" y="57" width="46" height="7" rx="2" />
+
+    
+    <rect x="29" y="64" width="42" height="20" rx="1.5" />
+
+    
+    <rect x="20" y="68" width="9" height="12" />
+    <rect x="13" y="64" width="7" height="20" rx="2" />
+
+    
+    <rect x="71" y="68" width="9" height="12" />
+    <rect x="80" y="64" width="7" height="20" rx="2" />
+  </g>
+</svg>

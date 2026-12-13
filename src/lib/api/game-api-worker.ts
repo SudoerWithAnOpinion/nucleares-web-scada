@@ -1,6 +1,11 @@
 import { readable } from 'svelte/store';
 import type { ServerConnection } from '#lib/stores/server-connection.ts';
-import { serverConnection } from '#lib/stores/server-connection.ts';
+import {
+	markServerConnectionConnected,
+	markServerConnectionDisconnected,
+	markServerConnectionTesting,
+	serverConnection
+} from '#lib/stores/server-connection.ts';
 import type { GameBatchResponse, GameVariableSnapshot, GameVariableValues } from './game-api.types';
 
 const pollIntervalMs = 1000;
@@ -35,6 +40,8 @@ async function fetchBatch(connection: ServerConnection): Promise<GameVariableVal
 export const gameVariables = readable<GameVariableSnapshot>(
 	{ values: {}, error: null, updatedAt: null },
 	(set) => {
+		if (typeof window === 'undefined') return;
+
 		let connection: ServerConnection | null = null;
 		let timeout: number | undefined;
 		let running = false;
@@ -50,8 +57,10 @@ export const gameVariables = readable<GameVariableSnapshot>(
 
 			try {
 				const values = await fetchBatch(connection);
+				markServerConnectionConnected();
 				set({ values, error: null, updatedAt: Date.now() });
 			} catch (error) {
+				markServerConnectionDisconnected();
 				set({
 					values: {},
 					error: error instanceof Error ? error.message : 'Could not read game batch values.',
@@ -66,6 +75,8 @@ export const gameVariables = readable<GameVariableSnapshot>(
 		const unsubscribe = serverConnection.subscribe((nextConnection) => {
 			connection = nextConnection;
 			window.clearTimeout(timeout);
+			if (nextConnection) markServerConnectionTesting();
+			else markServerConnectionDisconnected();
 			set({ values: {}, error: null, updatedAt: null });
 			void poll();
 		});

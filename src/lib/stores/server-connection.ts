@@ -5,9 +5,34 @@ export interface ServerConnection {
 	port: number;
 }
 
+export type ServerConnectionState = 'connected' | 'disconnected' | 'testing';
+
 const storageKey = 'nucleares:server-connection';
 
 export const serverConnection = writable<ServerConnection | null>(null);
+export const serverConnectionState = writable<ServerConnectionState>('disconnected');
+export const serverConnectionLost = writable(false);
+let hasConnected = false;
+
+export function markServerConnectionTesting(): void {
+	serverConnectionState.set('testing');
+}
+
+export function markServerConnectionConnected(): void {
+	hasConnected = true;
+	serverConnectionLost.set(false);
+	serverConnectionState.set('connected');
+}
+
+export function markServerConnectionDisconnected(): void {
+	if (hasConnected) serverConnectionLost.set(true);
+	serverConnectionState.set('disconnected');
+}
+
+function resetServerConnectionMonitor(): void {
+	hasConnected = false;
+	serverConnectionLost.set(false);
+}
 
 export function validateServerConnection(host: string, port: string): ServerConnection {
 	const normalizedHost = host.trim();
@@ -44,16 +69,19 @@ export function loadServerConnection(): ServerConnection | null {
 	}
 
 	const connection = validateServerConnection(parsed.host, String(parsed.port));
+	resetServerConnectionMonitor();
 	serverConnection.set(connection);
 	return connection;
 }
 
 export function saveServerConnection(connection: ServerConnection): void {
 	localStorage.setItem(storageKey, JSON.stringify(connection));
+	resetServerConnectionMonitor();
 	serverConnection.set(connection);
 }
 
 export async function testServerConnection(connection: ServerConnection): Promise<boolean> {
+	markServerConnectionTesting();
 	const controller = new AbortController();
 	const timeout = window.setTimeout(() => controller.abort(), 1500);
 
@@ -64,8 +92,10 @@ export async function testServerConnection(connection: ServerConnection): Promis
 			cache: 'no-store',
 			signal: controller.signal
 		});
+		markServerConnectionConnected();
 		return true;
 	} catch {
+		markServerConnectionDisconnected();
 		return false;
 	} finally {
 		window.clearTimeout(timeout);
