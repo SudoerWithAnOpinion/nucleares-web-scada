@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Control Rod Bank Assembly">
+  <rect width="260" height="260" fill="#0d1117" />
+
+  <defs>
+    <style>
+      .leading-zero {
+        opacity: 0.2;
+      }
+      .rod-ordered {
+        fill: #64748b;
+        font-size: 10px;
+        font-weight: 500;
+      }
+      .rod-socket-light {
+        fill: var(--rod-light-fill, #484a50);
+        stroke: var(--rod-light-stroke, none);
+        stroke-width: var(--rod-light-stroke-width, 0);
+      }
+      .control-rod-bank.is-moving {
+        --rod-light-fill: #facc15;
+      }
+      .control-rod-bank.is-aligned {
+        --rod-light-fill: #00b000;
+      }
+      .control-rod-bank.is-uninstalled,
+      .rod-socket.is-uninstalled {
+        --rod-light-fill: #484a50;
+        --rod-light-stroke: #33353a;
+        --rod-light-stroke-width: 0.8;
+      }
+      .control-rod-bank.is-uninstalled .rod-value {
+        opacity: 0.2;
+      }
+    </style>
+
+    <rect id="xBar" x="0" y="-8.5" width="34.2" height="17" />
+
+    <path id="xBarOuterBorder" d="M 0 -8.5 L 34.2 -8.5 L 34.2 8.5 L 0 8.5" fill="none" />
+
+    <rect id="axisBar" x="0" y="-8.5" width="45" height="17" />
+
+    <g id="rodSocket">
+      <circle r="15.8" fill="#0d1117" />
+      <circle class="rod-socket-light" r="12.7" />
+    </g>
+  </defs>
+
+  <g class="control-rod-bank">
+    <text id="bank-label" data-field="bank" x="130" y="40" text-anchor="middle" fill="#d4d2d8" font-size="16" font-weight="600" letter-spacing="1.6">
+      BANK ?
+    </text>
+    <text
+      id="rod-ordered"
+      class="rod-ordered"
+      data-field="ordered-insertion"
+      x="130"
+      y="57"
+      text-anchor="middle"
+    ></text>
+
+    <g transform="translate(130, 145)">
+      <g fill="#484a50" stroke="#0d1117" stroke-width="3" stroke-linejoin="miter">
+        <use href="#axisBar" transform="rotate(-90)" />
+        <use href="#axisBar" transform="rotate(0)" />
+        <use href="#axisBar" transform="rotate(90)" />
+        <use href="#axisBar" transform="rotate(180)" />
+      </g>
+
+      <g fill="#484a50">
+        <use href="#xBar" transform="rotate(-135)" />
+        <use href="#xBar" transform="rotate(-45)" />
+        <use href="#xBar" transform="rotate(45)" />
+        <use href="#xBar" transform="rotate(135)" />
+      </g>
+
+      <g stroke="#0d1117" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square">
+        <use href="#xBarOuterBorder" transform="rotate(-135)" />
+        <use href="#xBarOuterBorder" transform="rotate(-45)" />
+        <use href="#xBarOuterBorder" transform="rotate(45)" />
+        <use href="#xBarOuterBorder" transform="rotate(135)" />
+      </g>
+
+      <circle cx="0" cy="0" r="15.2" fill="#09090b" stroke="#0d1117" stroke-width="3" />
+
+      <use class="rod-socket" data-rod="1" href="#rodSocket" transform="translate(0, -43)" />
+      <use class="rod-socket" data-rod="2" href="#rodSocket" transform="translate(30.41, -30.41)" />
+      <use class="rod-socket" data-rod="3" href="#rodSocket" transform="translate(43, 0)" />
+      <use class="rod-socket" data-rod="4" href="#rodSocket" transform="translate(30.41, 30.41)" />
+      <use class="rod-socket" data-rod="5" href="#rodSocket" transform="translate(0, 43)" />
+      <use class="rod-socket" data-rod="6" href="#rodSocket" transform="translate(-30.41, 30.41)" />
+      <use class="rod-socket" data-rod="7" href="#rodSocket" transform="translate(-43, 0)" />
+      <use class="rod-socket" data-rod="8" href="#rodSocket" transform="translate(-30.41, -30.41)" />
+
+      <g fill="#cfcdd4" font-size="11.5" font-weight="500" text-anchor="middle" dominant-baseline="central">
+        <text class="rod-value" data-field="rod-1-insertion" x="0" y="-72">100.0</text>
+        <text class="rod-value" data-field="rod-2-insertion" x="53" y="-51">100.0</text>
+        <text class="rod-value" data-field="rod-3-insertion" x="75" y="0">100.0</text>
+        <text class="rod-value" data-field="rod-4-insertion" x="53" y="51">100.0</text>
+        <text class="rod-value" data-field="rod-5-insertion" x="0" y="72">100.0</text>
+        <text class="rod-value" data-field="rod-6-insertion" x="-53" y="51">100.0</text>
+        <text class="rod-value" data-field="rod-7-insertion" x="-75" y="0">100.0</text>
+        <text class="rod-value" data-field="rod-8-insertion" x="-53" y="-51">100.0</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { serverConnection } from '#lib/stores/server-connection.ts';
 import type { ServerConnection } from '#lib/stores/server-connection.ts';
 import type { VariableUpdate } from './game-api.types';
 
@@ -37,4 +39,47 @@ export function parseGameBoolean(rawValue: string): boolean {
 	if (normalizedValue === 'true' || normalizedValue === '1') return true;
 	if (normalizedValue === 'false' || normalizedValue === '0') return false;
 	throw new Error(`Invalid boolean value returned by game API: "${rawValue}".`);
+}
+
+export async function setResistorBankSwitch(bank: number, enabled: boolean): Promise<void> {
+	if (!Number.isInteger(bank) || bank < 1 || bank > 4) {
+		throw new Error(`Invalid resistor bank: ${bank}.`);
+	}
+
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating resistor banks.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', `RESISTOR_BANK_${String(bank).padStart(2, '0')}_SWITCH`);
+	url.searchParams.set('value', String(enabled));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Resistor bank switch request returned ${response.status}.`);
+	}
+}
+
+export async function setResistorBanksMainSwitch(enabled: boolean): Promise<void> {
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating resistor banks.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', 'RESISTOR_BANKS_MAIN_SWITCH');
+	url.searchParams.set('value', String(enabled));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Resistor bank main switch request returned ${response.status}.`);
+	}
+}
+
+export async function setFeedwaterFreightPumpSwitch(enabled: boolean): Promise<void> {
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating the charging pump.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', 'FREIGHT_PUMP_FEEDWATER_SWITCH');
+	url.searchParams.set('value', String(enabled));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Charging pump switch request returned ${response.status}.`);
+	}
 }

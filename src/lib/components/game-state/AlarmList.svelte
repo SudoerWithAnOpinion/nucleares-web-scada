@@ -30,7 +30,7 @@
 		}
 
 		return rawValue
-			.split(/[\n\r|;,]+/)
+			.split(',')
 			.map((alarm) => alarm.trim())
 			.filter(Boolean);
 	}

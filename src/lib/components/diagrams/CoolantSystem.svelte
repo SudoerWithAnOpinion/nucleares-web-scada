@@ -1,9 +1,11 @@
 <script lang="ts">
 	import rawSvg from '#lib/assets/primary-circuit.svg?raw';
+	import { setFeedwaterFreightPumpSwitch } from '#lib/api/game-api.ts';
 	import { gameVariables } from '#lib/api/game-api-worker.ts';
 	import {
 		condenserValves,
 		operatePanelValve,
+		valveOperationState,
 		type ValveOperation
 	} from '#lib/api/valve-panel-worker.ts';
 	import {
@@ -19,6 +21,7 @@
 		components?: PrimaryCircuitDiagramState['components'];
 		pumps?: PrimaryCircuitDiagramState['pumps'];
 		flows?: PrimaryCircuitDiagramState['flows'];
+		internalTankPct?: number;
 	}
 
 	let {
@@ -28,8 +31,19 @@
 		valves = {},
 		components = {},
 		pumps = {},
-		flows = {}
+		flows = {},
+		internalTankPct
 	}: Props = $props();
+
+	let internalTankVolume = $derived(
+		$condenserValves.vessels['PRIMARY CIRCUIT STORAGE TANK'] ?? {}
+	);
+	let apiInternalTankPct = $derived.by(() => {
+		if (internalTankPct !== undefined) return internalTankPct;
+		const { filled, capacity } = internalTankVolume;
+		if (filled === undefined || capacity === undefined || capacity <= 0) return undefined;
+		return Math.max(0, Math.min(100, (filled / capacity) * 100));
+	});
 
 	let pumpC1Capacity = $derived.by(() => {
 		const rawValue = $gameVariables.values.COOLANT_CORE_CIRCULATION_PUMP_2_CAPACITY;
@@ -51,6 +65,14 @@
 	let pumpB1OrderedSpeed = $derived(pumpValue(1, 'ORDERED_SPEED'));
 	let pumpC1Speed = $derived(pumpValue(2, 'SPEED'));
 	let pumpC1OrderedSpeed = $derived(pumpValue(2, 'ORDERED_SPEED'));
+	const pumpInstalled = (index: number) => {
+		const rawValue =
+			$gameVariables.values[`COOLANT_CORE_CIRCULATION_PUMP_${index}_STATUS`];
+		const value = Number(rawValue);
+		return rawValue === undefined || !Number.isFinite(value) ? undefined : value !== 4;
+	};
+	let pumpA1Installed = $derived(pumpInstalled(0));
+	let pumpB1Installed = $derived(pumpInstalled(1));
 	let sgAInstalled = $derived.by(() => {
 		const rawValue = $gameVariables.values.STEAM_GEN_0_STATUS;
 		const value = Number(rawValue);
@@ -65,6 +87,31 @@
 		const rawValue = $gameVariables.values.STEAM_GEN_2_STATUS;
 		const value = Number(rawValue);
 		return rawValue === undefined || !Number.isFinite(value) ? undefined : value !== 4;
+	});
+	let chargingPumpRunning = $derived.by(() => {
+		const rawValue = $gameVariables.values.FREIGHT_PUMP_FEEDWATER_SWITCH;
+		if (rawValue === undefined) return undefined;
+
+		const normalizedValue = rawValue.trim().toLowerCase();
+		if (normalizedValue === 'true' || normalizedValue === '1' || normalizedValue === 'on') {
+			return true;
+		}
+		if (normalizedValue === 'false' || normalizedValue === '0' || normalizedValue === 'off') {
+			return false;
+		}
+		return undefined;
+	});
+	let chargingPumpSpeed = $derived.by(() => {
+		const flow = $condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.flow;
+		if (!flow) return undefined;
+		const [current, maximum] = flow;
+		if (maximum <= 0) return undefined;
+		return Math.max(0, Math.min(100, (current / maximum) * 100));
+	});
+	let chargingPumpActive = $derived.by(() => {
+		const rawValue = $gameVariables.values.FREIGHT_PUMP_FEEDWATER_ACTIVE;
+		const normalizedValue = rawValue?.trim().toLowerCase();
+		return normalizedValue === 'true' || normalizedValue === '1';
 	});
 	const primaryInletValveVariables = {
 		'sg-a-inlet': 'VALVULA_ENTRADA_NUCLEO_01',
@@ -81,6 +128,10 @@
 		'sg-b-suction': 'VALVULA_ENTRE_BC_Y_EVA_02',
 		'sg-c-suction': 'VALVULA_ENTRE_BC_Y_EVA_03'
 	};
+	const letdownValveVariable = 'Valvula_Descargar_REF';
+	let letdownValve = $derived($condenserValves.valves[letdownValveVariable] ?? {});
+	const drainValveVariable = 'Valvula_Purgar_Coolant';
+	let drainValve = $derived($condenserValves.valves[drainValveVariable] ?? {});
 	let primaryOutletValves = $derived(
 		Object.fromEntries(
 			Object.entries(primaryOutletValveVariables).map(([name, variable]) => [
@@ -107,6 +158,8 @@
 	);
 	let apiValves = $derived({
 		...valves,
+		letdown: valves.letdown ?? letdownValve.opening,
+		drain: valves.drain ?? drainValve.opening,
 		'sg-a-outlet': valves['sg-a-outlet'] ?? primaryOutletValves['sg-a-outlet'].opening,
 		'sg-b-outlet': valves['sg-b-outlet'] ?? primaryOutletValves['sg-b-outlet'].opening,
 		'sg-c-outlet': valves['sg-c-outlet'] ?? primaryOutletValves['sg-c-outlet'].opening,
@@ -132,15 +185,21 @@
 			installed: sgCInstalled ?? components['sg-c']?.installed
 		}
 	});
+	let apiPipeInstalled = $derived({
+		...pipeInstalled,
+		charging: $gameVariables.inventory.chargingPumpInstalled
+	});
 	let apiPumps = $derived({
 		...pumps,
 		'pump-a1': {
 			...pumps['pump-a1'],
+			installed: pumpA1Installed ?? pumps['pump-a1']?.installed,
 			speedPct: pumpA1Speed,
 			orderedSpeedPct: pumpA1OrderedSpeed
 		},
 		'pump-b1': {
 			...pumps['pump-b1'],
+			installed: pumpB1Installed ?? pumps['pump-b1']?.installed,
 			speedPct: pumpB1Speed,
 			orderedSpeedPct: pumpB1OrderedSpeed
 		},
@@ -150,14 +209,29 @@
 				pumpC1Capacity === undefined ? pumps['pump-c1']?.installed : pumpC1Capacity > 0,
 			speedPct: pumpC1Speed,
 			orderedSpeedPct: pumpC1OrderedSpeed
+		},
+		'charging-pump': {
+			...pumps['charging-pump'],
+			installed: $gameVariables.inventory.chargingPumpInstalled,
+			binary: true,
+			speedPct: chargingPumpSpeed,
+			overloaded:
+				$condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.overloaded ??
+				pumps['charging-pump']?.overloaded,
+			dry:
+				$condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.dry ??
+				pumps['charging-pump']?.dry,
+			running: chargingPumpRunning
 		}
 	});
 	let diagramState = $derived({
 		flow,
-		pipeInstalled,
+		pipeInstalled: apiPipeInstalled,
 		pipeDestroyed,
 		valves: apiValves,
 		valveActuators: {
+			letdown: letdownValve.actuator,
+			drain: drainValve.actuator,
 			'sg-a-outlet': primaryOutletValves['sg-a-outlet'].actuator,
 			'sg-b-outlet': primaryOutletValves['sg-b-outlet'].actuator,
 			'sg-c-outlet': primaryOutletValves['sg-c-outlet'].actuator,
@@ -169,6 +243,8 @@
 			'sg-c-suction': primarySuctionValves['sg-c-suction'].actuator
 		},
 		valveBypassed: {
+			letdown: letdownValve.bypassMode,
+			drain: drainValve.bypassMode,
 			'sg-a-outlet': primaryOutletValves['sg-a-outlet'].bypassMode,
 			'sg-b-outlet': primaryOutletValves['sg-b-outlet'].bypassMode,
 			'sg-c-outlet': primaryOutletValves['sg-c-outlet'].bypassMode,
@@ -181,31 +257,60 @@
 		},
 		components: apiComponents,
 		pumps: apiPumps,
-		flows
+		flows,
+		internalTankPct: apiInternalTankPct
 	});
 
 	let valveMenu = $state<{ variable: string; name: string; x: number; y: number } | null>(null);
 	let valveOperationPending = $state(false);
 	let valveOperationError = $state('');
-	let activeValveActuator = $derived(
+	let activeValveOperation = $derived(
 		valveMenu
-			? ($condenserValves.valves[valveMenu.variable]?.actuator ?? 'OFF')
-			: 'OFF'
+			? valveOperationState($condenserValves.valves[valveMenu.variable] ?? {})
+			: { operation: 'OFF' as ValveOperation, complete: false }
+	);
+	let chargingPumpMenu = $state<{ x: number; y: number } | null>(null);
+	let chargingPumpOperationPending = $state(false);
+	let chargingPumpOperationError = $state('');
+	let chargingPumpOperation = $derived(
+		chargingPumpRunning === undefined ? undefined : chargingPumpRunning ? 'ON' : 'OFF'
+	);
+	let chargingPumpOperationComplete = $derived(
+		chargingPumpRunning === true
+			? (chargingPumpSpeed ?? 0) >= 99.5
+			: chargingPumpRunning === false && (chargingPumpSpeed ?? 100) <= 0.5
 	);
 
 	function showValveMenu(event: MouseEvent) {
 		const target = event.target;
 		if (!(target instanceof Element)) return;
+		const pump = target.closest('#node-charging-pump');
+		if (pump) {
+			event.preventDefault();
+			valveMenu = null;
+			chargingPumpOperationError = '';
+			chargingPumpMenu = {
+				x: Math.min(event.clientX, window.innerWidth - 190),
+				y: Math.min(event.clientY, window.innerHeight - 150)
+			};
+			return;
+		}
+
 		const valve = target.closest(
-			'#valve-sg-a-inlet, #valve-sg-a-outlet, #valve-sg-a-suction, #valve-sg-b-inlet, #valve-sg-b-outlet, #valve-sg-b-suction, #valve-sg-c-inlet, #valve-sg-c-outlet, #valve-sg-c-suction'
+			'#valve-letdown, #valve-drain, #valve-sg-a-inlet, #valve-sg-a-outlet, #valve-sg-a-suction, #valve-sg-b-inlet, #valve-sg-b-outlet, #valve-sg-b-suction, #valve-sg-c-inlet, #valve-sg-c-outlet, #valve-sg-c-suction'
 		);
 		if (!valve) return;
 
 		event.preventDefault();
+		chargingPumpMenu = null;
 		valveOperationError = '';
 		valveMenu = {
 			variable:
-				valve.id.includes('outlet')
+				valve.id === 'valve-letdown'
+					? letdownValveVariable
+					: valve.id === 'valve-drain'
+						? drainValveVariable
+					: valve.id.includes('outlet')
 					? primaryOutletValveVariables[
 							valve.id.replace(/^valve-/, '') as keyof typeof primaryOutletValveVariables
 						]
@@ -217,7 +322,11 @@
 								valve.id.replace(/^valve-/, '') as keyof typeof primarySuctionValveVariables
 							],
 			name:
-				`SG ${valve.id.includes('sg-a') ? 'A' : valve.id.includes('sg-b') ? 'B' : 'C'} ${valve.id.includes('outlet') ? 'outlet' : valve.id.includes('inlet') ? 'inlet' : 'suction'}`,
+				valve.id === 'valve-letdown'
+					? 'Letdown'
+					: valve.id === 'valve-drain'
+						? 'CST drain'
+					: `SG ${valve.id.includes('sg-a') ? 'A' : valve.id.includes('sg-b') ? 'B' : 'C'} ${valve.id.includes('outlet') ? 'outlet' : valve.id.includes('inlet') ? 'inlet' : 'suction'}`,
 			x: Math.min(event.clientX, window.innerWidth - 190),
 			y: Math.min(event.clientY, window.innerHeight - 210)
 		};
@@ -238,18 +347,41 @@
 		}
 	}
 
+	async function operateChargingPump(operation: 'ON' | 'OFF') {
+		if (!chargingPumpMenu || chargingPumpOperationPending) return;
+
+		chargingPumpOperationPending = true;
+		chargingPumpOperationError = '';
+		try {
+			await setFeedwaterFreightPumpSwitch(operation === 'ON');
+		} catch (error) {
+			chargingPumpOperationError =
+				error instanceof Error ? error.message : 'Charging pump operation failed.';
+		} finally {
+			chargingPumpOperationPending = false;
+		}
+	}
+
 	function handleWindowClick(event: MouseEvent) {
-		if (
-			valveMenu &&
-			event.target instanceof Element &&
-			!event.target.closest('.valve-context-menu')
-		) {
+		if (!event.target || !(event.target instanceof Element)) return;
+		if (valveMenu && !event.target.closest('.valve-context-menu')) {
 			valveMenu = null;
+		}
+		if (chargingPumpMenu && !event.target.closest('.pump-context-menu')) {
+			chargingPumpMenu = null;
 		}
 	}
 </script>
 
-<svelte:window onclick={handleWindowClick} onkeydown={(event) => event.key === 'Escape' && (valveMenu = null)} />
+<svelte:window
+	onclick={handleWindowClick}
+	onkeydown={(event) => {
+		if (event.key === 'Escape') {
+			valveMenu = null;
+			chargingPumpMenu = null;
+		}
+	}}
+/>
 
 <div
 	class="primary-circuit"
@@ -272,7 +404,11 @@
 		<div class="valve-menu-name">
 			<span>{valveMenu.name}</span>
 			<span>
-				{valveMenu.variable.endsWith('_ENTRADA_NUCLEO_01')
+				{valveMenu.variable === letdownValveVariable
+					? 'LD'
+					: valveMenu.variable === drainValveVariable
+						? 'CST'
+					: valveMenu.variable.endsWith('_ENTRADA_NUCLEO_01')
 					? 'A1'
 					: valveMenu.variable.endsWith('_ENTRADA_NUCLEO_02')
 						? 'B1'
@@ -305,12 +441,65 @@
 				disabled={valveOperationPending}
 				onclick={() => operateValve(operation as ValveOperation)}
 			>
-				<span class="valve-menu-state" class:is-active={activeValveActuator === operation}></span>
+				<span
+					class="valve-menu-state"
+					class:is-active={activeValveOperation.operation === operation}
+					class:is-complete={activeValveOperation.complete &&
+						activeValveOperation.operation === operation}
+					class:is-moving={!activeValveOperation.complete &&
+						operation !== 'OFF' &&
+						activeValveOperation.operation === operation}
+					class:is-opening={activeValveOperation.operation === 'OPEN' &&
+						operation === 'OPEN'}
+					class:is-closing={activeValveOperation.operation === 'CLOSE' &&
+						operation === 'CLOSE'}
+				></span>
 				<span>{operation}</span>
 			</button>
 		{/each}
 		{#if valveOperationError}
 			<p class="valve-menu-error" role="alert">{valveOperationError}</p>
+		{/if}
+	</div>
+{/if}
+
+{#if chargingPumpMenu}
+	<div
+		class="valve-context-menu pump-context-menu"
+		role="menu"
+		aria-label="Charging pump operations"
+		style:left={`${chargingPumpMenu.x}px`}
+		style:top={`${chargingPumpMenu.y}px`}
+	>
+		<div class="valve-menu-name">
+			<span>Charging pump</span>
+		</div>
+		<div class="valve-menu-divider"></div>
+		<div class="valve-menu-heading">
+			<span>Operations</span>
+		</div>
+		{#each ['ON', 'OFF'] as operation}
+			<button
+				type="button"
+				role="menuitem"
+				disabled={chargingPumpOperationPending}
+				onclick={() => operateChargingPump(operation as 'ON' | 'OFF')}
+			>
+				<span
+					class="valve-menu-state"
+					class:is-active={chargingPumpOperation === operation}
+					class:is-complete={chargingPumpOperationComplete &&
+						chargingPumpOperation === operation}
+					class:is-moving={chargingPumpActive &&
+						!chargingPumpOperationComplete &&
+						chargingPumpOperation === operation}
+					class:is-closing={operation === 'OFF'}
+				></span>
+				<span>{operation}</span>
+			</button>
+		{/each}
+		{#if chargingPumpOperationError}
+			<p class="valve-menu-error" role="alert">{chargingPumpOperationError}</p>
 		{/if}
 	</div>
 {/if}
@@ -326,6 +515,9 @@
 		height: auto;
 	}
 
+	.primary-circuit :global(#valve-letdown),
+	.primary-circuit :global(#node-charging-pump),
+	.primary-circuit :global(#valve-drain),
 	.primary-circuit :global(#valve-sg-a-inlet),
 	.primary-circuit :global(#valve-sg-a-outlet),
 	.primary-circuit :global(#valve-sg-a-suction),
@@ -363,6 +555,10 @@
 	.valve-menu-name span:last-child,
 	.valve-menu-heading {
 		color: #94a3b8;
+	}
+
+	.pump-context-menu .valve-menu-name span {
+		color: #f8fafc;
 	}
 
 	.valve-menu-divider {
@@ -412,10 +608,40 @@
 		height: 7px;
 		flex: 0 0 7px;
 		border-radius: 50%;
+		opacity: 0;
 	}
 
 	.valve-menu-state.is-active {
+		background: #facc15;
+		opacity: 1;
+	}
+
+	.valve-menu-state.is-active.is-complete {
 		background: #22c55e;
+	}
+
+	.valve-menu-state.is-moving {
+		position: relative;
+	}
+
+	.valve-menu-state.is-moving::after {
+		position: absolute;
+		inset: -4px;
+		border: 1.5px solid transparent;
+		border-top-color: #facc15;
+		border-radius: 50%;
+		content: '';
+		animation: valve-menu-spin 700ms linear infinite;
+	}
+
+	.valve-menu-state.is-closing::after {
+		animation-direction: reverse;
+	}
+
+	@keyframes valve-menu-spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	.valve-menu-error {

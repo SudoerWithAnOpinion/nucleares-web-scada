@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 212 212" width="212" height="212" role="img" aria-label="Steam Turbine Schematic Icon">
+  <rect x="14" y="14" width="212" height="212" rx="26" fill="#ffffff" />
+
+  
+  <g transform="translate(120, 120)">
+    <defs>
+      
+      <path id="turbineBlade" d="M 15 -2.8
+           L 59.2 -24.4
+           A 64 64 0 0 1 63.6 -5.5
+           L 15 2.6
+           Z" />
+    </defs>
+
+    
+    <circle cx="0" cy="0" r="74" fill="none" stroke="#0d1117" stroke-width="6.5" />
+
+    
+    <g fill="#ffffff" stroke="#0d1117" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#turbineBlade" transform="rotate(0)" />
+      <use href="#turbineBlade" transform="rotate(45)" />
+      <use href="#turbineBlade" transform="rotate(90)" />
+      <use href="#turbineBlade" transform="rotate(135)" />
+      <use href="#turbineBlade" transform="rotate(180)" />
+      <use href="#turbineBlade" transform="rotate(225)" />
+      <use href="#turbineBlade" transform="rotate(270)" />
+      <use href="#turbineBlade" transform="rotate(315)" />
+    </g>
+
+    
+    <circle cx="0" cy="0" r="13.5" fill="#ffffff" stroke="#0d1117" stroke-width="6.5" />
+  </g>
+</svg>

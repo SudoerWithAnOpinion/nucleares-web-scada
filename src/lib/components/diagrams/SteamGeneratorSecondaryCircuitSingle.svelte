@@ -5,6 +5,7 @@
 	import {
 		condenserValves,
 		operateCondenserValve,
+		valveOperationState,
 		type CondenserValve,
 		type ValveOperation
 	} from '#lib/api/valve-panel-worker.ts';
@@ -278,17 +279,32 @@
 	let activeValveOperation = $derived.by(() => {
 		if (!valveMenu) return undefined;
 		const valve = valveMenu.valve;
-		return (
-			condenserLoopValves[
-				valve === 'feed'
-					? 'feedActuator'
-					: valve === 'exhaust'
-						? 'exhaustActuator'
-						: valve === 'vent'
-							? 'ventActuator'
-							: 'admissionActuator'
-			] ?? 'OFF'
-		);
+		return valveOperationState({
+			actuator:
+				condenserLoopValves[
+					`${valve}Actuator` as
+						| 'feedActuator'
+						| 'exhaustActuator'
+						| 'ventActuator'
+						| 'admissionActuator'
+				],
+			opened:
+				condenserLoopValves[
+					`${valve}Opened` as
+						| 'feedOpened'
+						| 'exhaustOpened'
+						| 'ventOpened'
+						| 'admissionOpened'
+				],
+			closed:
+				condenserLoopValves[
+					`${valve}Closed` as
+						| 'feedClosed'
+						| 'exhaustClosed'
+						| 'ventClosed'
+						| 'admissionClosed'
+				]
+		});
 	});
 	let activeValveBypassed = $derived.by(() => {
 		if (!valveMenu) return false;
@@ -401,7 +417,19 @@
 				disabled={valveOperationPending}
 				onclick={() => operateValve(operation as ValveOperation)}
 			>
-				<span class="valve-menu-state" class:is-active={activeValveOperation === operation}></span>
+				<span
+					class="valve-menu-state"
+					class:is-active={activeValveOperation?.operation === operation}
+					class:is-complete={activeValveOperation?.complete &&
+						activeValveOperation.operation === operation}
+					class:is-moving={!activeValveOperation?.complete &&
+						operation !== 'OFF' &&
+						activeValveOperation?.operation === operation}
+					class:is-opening={activeValveOperation?.operation === 'OPEN' &&
+						operation === 'OPEN'}
+					class:is-closing={activeValveOperation?.operation === 'CLOSE' &&
+						operation === 'CLOSE'}
+				></span>
 				<span>{operation}</span>
 			</button>
 		{/each}
@@ -516,11 +544,42 @@
 		flex: 0 0 7px;
 		border-radius: 50%;
 		background: transparent;
+		opacity: 0;
 	}
 
 	.valve-menu-state.is-active {
 		background: #facc15;
 		box-shadow: 0 0 5px rgb(250 204 21 / 55%);
+		opacity: 1;
+	}
+
+	.valve-menu-state.is-active.is-complete {
+		background: #22c55e;
+		box-shadow: 0 0 5px rgb(34 197 94 / 55%);
+	}
+
+	.valve-menu-state.is-moving {
+		position: relative;
+	}
+
+	.valve-menu-state.is-moving::after {
+		position: absolute;
+		inset: -4px;
+		border: 1.5px solid transparent;
+		border-top-color: #facc15;
+		border-radius: 50%;
+		content: '';
+		animation: valve-menu-spin 700ms linear infinite;
+	}
+
+	.valve-menu-state.is-closing::after {
+		animation-direction: reverse;
+	}
+
+	@keyframes valve-menu-spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	.valve-menu-error {

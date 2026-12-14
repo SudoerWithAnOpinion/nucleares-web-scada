@@ -22,7 +22,10 @@ export interface PrimaryPumpState extends PrimaryComponentState {
 	speedPct?: number;
 	orderedSpeedPct?: number;
 	dry?: boolean;
+	overloaded?: boolean;
 	status?: string;
+	binary?: boolean;
+	running?: boolean;
 }
 
 export interface PrimaryCircuitDiagramState {
@@ -35,10 +38,20 @@ export interface PrimaryCircuitDiagramState {
 	components: Record<string, PrimaryComponentState | undefined>;
 	pumps: Record<string, PrimaryPumpState | undefined>;
 	flows: Record<string, number | undefined>;
+	internalTankPct?: number;
 }
 
 const componentIds = ['sg-a', 'sg-b', 'sg-c'];
 const pumpIds = ['pump-a1', 'pump-b1', 'pump-c1', 'charging-pump'];
+const loopPipeComponents = {
+	pressurizer: { component: 'sg-c', pump: undefined },
+	'sg-a-outlet': { component: 'sg-a', pump: undefined },
+	'sg-a-suction': { component: 'sg-a', pump: 'pump-a1' },
+	'sg-b-outlet': { component: 'sg-b', pump: undefined },
+	'sg-b-suction': { component: 'sg-b', pump: 'pump-b1' },
+	'core-to-outlet-c': { component: 'sg-c', pump: undefined },
+	'sg-c-discharge': { component: 'sg-c', pump: 'pump-c1' }
+} as const;
 
 function toggleClass(element: Element | null, className: string, active: boolean) {
 	element?.classList.toggle(className, active);
@@ -125,16 +138,51 @@ export const applyPrimaryCircuitDiagramState: Action<
 		const svg = node.querySelector('svg');
 		if (!svg) return;
 
+		setValveText(svg, 'label-internal-tank-val', nextState.internalTankPct);
 		setFlowText(svg, 'label-sg-a-flow', nextState.flows['sg-a']);
 		setFlowText(svg, 'label-sg-b-flow', nextState.flows['sg-b']);
 		setFlowText(svg, 'label-sg-c-flow', nextState.flows['sg-c']);
 
 		for (const group of svg.querySelectorAll<SVGGElement>('.pipe-group[data-flow]')) {
 			const key = group.dataset.flow as PrimaryFlowKey;
+			const staticConnection = key === 'letdown' || key === 'drain';
+			const switchPumpConnection = key === 'charging';
+			const loopConnection = loopPipeComponents[key as keyof typeof loopPipeComponents];
 			toggleClass(group, 'flow-hidden', !(nextState.flow[key] ?? false));
-			toggleClass(group, 'is-uninstalled', nextState.pipeInstalled[key] === false);
-			toggleClass(group, 'is-inactive', !(nextState.flow[key] ?? false));
+			toggleClass(
+				group,
+				'is-uninstalled',
+				!staticConnection && !loopConnection && nextState.pipeInstalled[key] === false
+			);
+			toggleClass(
+				group,
+				'is-inactive',
+				!staticConnection &&
+					!switchPumpConnection &&
+					!loopConnection &&
+					!(nextState.flow[key] ?? false)
+			);
 			toggleClass(group, 'is-destroyed', Boolean(nextState.pipeDestroyed[key]));
+
+			if (!loopConnection) continue;
+			const componentInstalled =
+				nextState.components[loopConnection.component]?.installed === true;
+			const pumpInstalled =
+				loopConnection.pump === undefined ||
+				nextState.pumps[loopConnection.pump]?.installed === true;
+			const pipeInstalled = nextState.pipeInstalled[key] !== false;
+
+			for (const line of group.querySelectorAll<SVGElement>('.pipe-line')) {
+				const requiresPump = line.classList.contains('connection-sg-pump') ||
+					line.classList.contains('connection-pump-core');
+				const requiresComponent = line.classList.contains('connection-core-sg') ||
+					line.classList.contains('connection-sg-pump');
+				const installed =
+					pipeInstalled &&
+					(!requiresComponent || componentInstalled) &&
+					(!requiresPump || pumpInstalled);
+				toggleClass(line, 'is-uninstalled', !installed);
+			}
 		}
 
 		for (const valve of svg.querySelectorAll<SVGGElement>('.valve')) {
@@ -158,11 +206,18 @@ export const applyPrimaryCircuitDiagramState: Action<
 			const pump = svg.querySelector<SVGGElement>(`#node-${id}`);
 			const value = nextState.pumps[id];
 			const installed = value?.installed === true;
+			const switchPump = value?.binary === true;
 			const spin = pumpSpinSpeed(value?.speedPct);
 			toggleClass(pump, 'is-uninstalled', !installed);
 			toggleClass(pump, 'is-destroyed', Boolean(value?.destroyed));
 			toggleClass(pump, 'is-dry', Boolean(value?.dry));
+			toggleClass(pump, 'is-overloaded', Boolean(value?.overloaded));
 			toggleClass(pump, 'is-stopped', spin.stopped || Boolean(value?.destroyed));
+			toggleClass(
+				pump,
+				'is-running',
+				(switchPump ? value.running === true : !spin.stopped) && installed
+			);
 			const speedChange =
 				installed &&
 				value?.speedPct !== undefined &&
@@ -182,10 +237,18 @@ export const applyPrimaryCircuitDiagramState: Action<
 			}
 			setSpeedText(svg, `label-${id}-val`, installed ? value?.speedPct : undefined);
 			const orderedLabel = svg.querySelector<SVGTextElement>(`#label-${id}-ordered`);
-			if (!installed) {
+			if (switchPump) {
+				if (orderedLabel) {
+					orderedLabel.textContent = installed
+						? value.running
+							? 'SWITCH ON'
+							: 'SWITCH OFF'
+						: 'NOT INSTALLED';
+				}
+			} else if (!installed) {
 				if (orderedLabel) orderedLabel.textContent = 'NOT INSTALLED';
 			} else {
-				setSpeedText(svg, `label-${id}-ordered`, value?.orderedSpeedPct, 'ORDERED ');
+				setSpeedText(svg, `label-${id}-ordered`, value?.orderedSpeedPct, 'REQ ');
 			}
 		}
 	};

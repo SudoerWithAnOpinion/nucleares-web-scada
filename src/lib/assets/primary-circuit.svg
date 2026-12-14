@@ -19,9 +19,16 @@
       transition: stroke-dasharray 150ms ease, opacity 150ms ease, stroke 150ms ease;
     }
     .pipe-group.is-uninstalled .pipe-line,
-    .pipe-group.is-inactive .pipe-line {
+    .pipe-group.is-inactive .pipe-line,
+    .pipe-line.is-uninstalled,
+    .pipe-line.is-inactive {
       stroke-dasharray: 5 5;
       stroke: #64748b;
+    }
+    .pipe-group.is-uninstalled .pipe-line.connection-always-solid,
+    .pipe-group.is-inactive .pipe-line.connection-always-solid {
+      stroke-dasharray: none;
+      stroke: #d8dee6;
     }
     .valve .valve-body {
       fill: var(--valve-fill, #64748b);
@@ -79,14 +86,20 @@
     .pump:not(.is-stopped):not(.is-destroyed):not(.is-uninstalled) .pump-impeller {
       fill: #ffffff;
     }
-    .sg-card,
     .core-card {
-      fill: #dfe5ed;
+      fill: #ffffff;
       transition: fill 150ms ease, stroke 150ms ease;
     }
-    .sg-vessel,
+    .sg-card {
+      fill: #ffffff;
+      transition: fill 150ms ease, stroke 150ms ease;
+    }
     .core-internals {
-      stroke: #296299;
+      stroke: #0d1117;
+      transition: stroke 150ms ease;
+    }
+    .sg-vessel {
+      stroke: #0d1117;
       transition: stroke 150ms ease;
     }
     .tank-box {
@@ -100,6 +113,25 @@
       stroke: #f26b6b;
       stroke-width: 2;
     }
+    .core-plate {
+      fill: #d8d8d0;
+    }
+    .core-dark {
+      fill: #0d1117;
+    }
+    .core-stroke {
+      stroke: #0d1117;
+      fill: none;
+    }
+    .core.is-destroyed .core-plate {
+      fill: #5c1d24;
+    }
+    .core.is-destroyed .core-dark {
+      fill: #f26b6b;
+    }
+    .core.is-destroyed .core-stroke {
+      stroke: #f26b6b;
+    }
     .steam-generator.is-destroyed .sg-vessel,
     .core.is-destroyed .core-internals {
       stroke: #ff9c9c;
@@ -111,11 +143,20 @@
     .pump.is-destroyed .pump-impeller {
       fill: #c45b66;
     }
-    .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
-      fill: #facc15;
-      animation: impeller-spin 1.1s linear infinite, pump-dry-alert 500ms ease-in-out infinite;
+    #node-charging-pump.is-running .pump-housing {
+      stroke: #4ade80;
     }
-    @keyframes pump-dry-alert {
+    #node-charging-pump.is-stopped .pump-housing {
+      stroke: #9aa5b4;
+    }
+    .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
+      fill: #f97316;
+    }
+    .pump.is-overloaded:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+      fill: #facc15;
+      animation: impeller-spin 1.1s linear infinite, pump-overload-alert 500ms ease-in-out infinite;
+    }
+    @keyframes pump-overload-alert {
       0%, 100% { opacity: 0.35; }
       50% { opacity: 1; }
     }
@@ -230,6 +271,23 @@
   </style>
 
   <defs>
+    <g id="steam-generator-icon">
+      <g transform="scale(.188679) translate(-14 -14)">
+        <rect class="sg-card" x="14" y="14" width="212" height="212" rx="26" fill="#ffffff" />
+        <g class="sg-vessel" fill="none" stroke="#0d1117" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 64 56 A 56 28 0 0 1 176 56 L 176 184 A 56 28 0 0 1 64 184 Z" fill="#ffffff" />
+          <line x1="64" y1="64" x2="176" y2="64" />
+          <line x1="64" y1="176" x2="176" y2="176" />
+          <line x1="78" y1="64" x2="78" y2="176" />
+          <line x1="92" y1="64" x2="92" y2="176" />
+          <line x1="106" y1="64" x2="106" y2="176" />
+          <line x1="120" y1="64" x2="120" y2="176" />
+          <line x1="134" y1="64" x2="134" y2="176" />
+          <line x1="148" y1="64" x2="148" y2="176" />
+          <line x1="162" y1="64" x2="162" y2="176" />
+        </g>
+      </g>
+    </g>
     <g id="valve-v">
       <polygon points="-11,-15 11,-15 0,0" />
       <polygon points="-11,15 11,15 0,0" />
@@ -267,56 +325,57 @@
     </g>
 
     <g class="pipe-group flow-path-sg-a-outlet flow-hidden is-inactive is-uninstalled" data-flow="sg-a-outlet">
-      <polyline class="pipe-line" points="80,112 80,86 245,86" />
-      <polyline class="pipe-line" points="267,86 382,86 382,122 424,122" />
+      <polyline class="pipe-line connection-core-sg" points="80,112 80,86 245,86" />
+      <polyline class="pipe-line connection-core-sg" points="267,86 382,86 382,122 424,122" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
     <g class="pipe-group flow-path-sg-a-suction flow-hidden is-inactive is-uninstalled" data-flow="sg-a-suction">
-      <polyline class="pipe-line" points="80,164 80,188 174,188" />
-      <line class="pipe-line" x1="196" y1="188" x2="235" y2="188" />
-      <line class="pipe-line" x1="277" y1="188" x2="356" y2="188" />
-      <polyline class="pipe-line" points="378,188 414,188 414,142 424,142" />
+      <polyline class="pipe-line connection-sg-pump" points="80,164 80,188 174,188" />
+      <line class="pipe-line connection-sg-pump" x1="196" y1="188" x2="235" y2="188" />
+      <line class="pipe-line connection-pump-core" x1="277" y1="188" x2="356" y2="188" />
+      <polyline class="pipe-line connection-pump-core" points="378,188 414,188 414,142 424,142" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
     <g class="pipe-group flow-path-sg-b-outlet flow-hidden is-inactive is-uninstalled" data-flow="sg-b-outlet">
-      <polyline class="pipe-line" points="820,112 820,86 675,86" />
-      <polyline class="pipe-line" points="653,86 518,86 518,122 476,122" />
+      <polyline class="pipe-line connection-core-sg" points="820,112 820,86 675,86" />
+      <polyline class="pipe-line connection-core-sg" points="653,86 518,86 518,122 476,122" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
     <g class="pipe-group flow-path-sg-b-suction flow-hidden is-inactive is-uninstalled" data-flow="sg-b-suction">
-      <polyline class="pipe-line" points="820,164 820,188 726,188" />
-      <line class="pipe-line" x1="704" y1="188" x2="665" y2="188" />
-      <line class="pipe-line" x1="623" y1="188" x2="544" y2="188" />
-      <polyline class="pipe-line" points="522,188 486,188 486,142 476,142" />
+      <polyline class="pipe-line connection-sg-pump" points="820,164 820,188 726,188" />
+      <line class="pipe-line connection-sg-pump" x1="704" y1="188" x2="665" y2="188" />
+      <line class="pipe-line connection-pump-core" x1="623" y1="188" x2="544" y2="188" />
+      <polyline class="pipe-line connection-pump-core" points="522,188 486,188 486,142 476,142" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
     <g class="pipe-group flow-path-pressurizer flow-hidden is-inactive is-uninstalled" data-flow="pressurizer">
-      <line class="pipe-line" x1="142" y1="284" x2="386" y2="284" />
-      <line class="pipe-line" x1="174" y1="284" x2="174" y2="314" />
-      <circle cx="174" cy="284" r="3" fill="#eef3f8" />
+      <line class="pipe-line connection-always-solid" x1="142" y1="292" x2="174" y2="292" />
+      <line class="pipe-line connection-core-sg" x1="174" y1="292" x2="402" y2="292" />
+      <line class="pipe-line connection-core-sg" x1="174" y1="292" x2="174" y2="314" />
+      <circle cx="174" cy="292" r="3" fill="#eef3f8" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
     <g class="pipe-group flow-path-core-to-outlet-c flow-hidden is-inactive is-uninstalled" data-flow="core-to-outlet-c">
-      <polyline class="pipe-line" points="443,152 443,284 408,284" />
+      <polyline class="pipe-line connection-core-sg" points="443,152 443,292 432,292" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
     <g class="pipe-group flow-path-sg-c-discharge flow-hidden is-inactive is-uninstalled" data-flow="sg-c-discharge">
-      <polyline class="pipe-line" points="174,366 174,394 230,394" />
-      <line class="pipe-line" x1="252" y1="394" x2="304" y2="394" />
-      <line class="pipe-line" x1="346" y1="394" x2="408" y2="394" />
-      <polyline class="pipe-line" points="430,394 450,394 450,158" />
+      <polyline class="pipe-line connection-sg-pump" points="174,366 174,394 230,394" />
+      <line class="pipe-line connection-sg-pump" x1="252" y1="394" x2="304" y2="394" />
+      <line class="pipe-line connection-pump-core" x1="346" y1="394" x2="408" y2="394" />
+      <polyline class="pipe-line connection-pump-core" points="430,394 450,394 450,158" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
-    <g class="pipe-group flow-path-letdown flow-hidden is-inactive is-uninstalled" data-flow="letdown">
-      <line class="pipe-line" x1="580" y1="284" x2="606" y2="284" />
-      <polyline class="pipe-line" points="628,284 696,284 696,308" />
+    <g class="pipe-group flow-path-letdown flow-hidden" data-flow="letdown">
+      <line class="pipe-line" x1="580" y1="292" x2="606" y2="292" />
+      <polyline class="pipe-line" points="628,292 756,292 756,308" />
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
@@ -327,7 +386,7 @@
       <use href="#flow-triangle" class="flow-indicator" />
     </g>
 
-    <g class="pipe-group flow-path-drain flow-hidden is-inactive is-uninstalled" data-flow="drain">
+    <g class="pipe-group flow-path-drain flow-hidden" data-flow="drain">
       <line class="pipe-line" x1="822" y1="340" x2="854" y2="340" />
       <line class="pipe-line" x1="876" y1="340" x2="916" y2="340" />
       <use href="#flow-triangle" class="flow-indicator" />
@@ -336,71 +395,69 @@
 
   <g id="node-sg-a" class="component steam-generator is-uninstalled" transform="translate(54, 112) scale(1.32)">
     <g class="sg-box">
-      <rect class="sg-card" width="40" height="40" rx="5" />
-      <g class="sg-vessel" stroke-width="1.2" fill="none">
-        <path d="M9.4,7 C9.4,2.8 30.6,2.8 30.6,7 L30.6,33 C30.6,37.2 9.4,37.2 9.4,33 Z" />
-        <line x1="9.4" y1="9.4" x2="30.6" y2="9.4" stroke-width="1.8" />
-        <line x1="9.4" y1="30.6" x2="30.6" y2="30.6" stroke-width="1.8" />
-        <path d="M12.5,9.4 L12.5,27 Q14,30 15.6,27 L15.6,9.4" />
-        <path d="M18.4,9.4 L18.4,27 Q20,30 21.6,27 L21.6,9.4" />
-        <path d="M24.4,9.4 L24.4,27 Q26,30 27.5,27 L27.5,9.4" />
-      </g>
+      <use href="#steam-generator-icon" />
     </g>
     <rect class="uninstalled-outline" x="-4" y="-4" width="48" height="48" rx="7" />
   </g>
 
   <g id="node-sg-b" class="component steam-generator is-uninstalled" transform="translate(794, 112) scale(1.32)">
     <g class="sg-box">
-      <rect class="sg-card" width="40" height="40" rx="5" />
-      <g class="sg-vessel" stroke-width="1.2" fill="none">
-        <path d="M9.4,7 C9.4,2.8 30.6,2.8 30.6,7 L30.6,33 C30.6,37.2 9.4,37.2 9.4,33 Z" />
-        <line x1="9.4" y1="9.4" x2="30.6" y2="9.4" stroke-width="1.8" />
-        <line x1="9.4" y1="30.6" x2="30.6" y2="30.6" stroke-width="1.8" />
-        <path d="M12.5,9.4 L12.5,27 Q14,30 15.6,27 L15.6,9.4" />
-        <path d="M18.4,9.4 L18.4,27 Q20,30 21.6,27 L21.6,9.4" />
-        <path d="M24.4,9.4 L24.4,27 Q26,30 27.5,27 L27.5,9.4" />
-      </g>
+      <use href="#steam-generator-icon" />
     </g>
     <rect class="uninstalled-outline" x="-4" y="-4" width="48" height="48" rx="7" />
   </g>
 
-  <g id="node-core" class="component core" transform="translate(424, 106) scale(1.32)">
+  <g id="node-core" class="component core" transform="translate(424, 106) scale(.528)">
     <g class="core-box">
-      <rect class="core-card" width="40" height="40" rx="5" />
-      <g class="core-internals" transform="translate(20, 20)" stroke-width="1.4" fill="none">
-        <rect x="-12" y="-12" width="24" height="24" rx="2" />
-        <circle r="7" />
-        <circle r="2.5" />
-        <line x1="0" y1="-12" x2="0" y2="-7" />
-        <line x1="0" y1="7" x2="0" y2="12" />
-        <line x1="-12" y1="0" x2="-7" y2="0" />
-        <line x1="7" y1="0" x2="12" y2="0" />
+      <defs>
+        <g id="core-quadrant">
+          <rect x="39" y="8" width="22" height="9.5" rx="1.2" class="core-dark" />
+          <rect x="41.8" y="11" width="3" height="3.5" class="core-plate" />
+          <rect x="48.5" y="11" width="3" height="3.5" class="core-plate" />
+          <rect x="55.2" y="11" width="3" height="3.5" class="core-plate" />
+          <rect x="32.5" y="11" width="3.5" height="3.5" rx="0.8" class="core-dark" />
+          <rect x="64" y="11" width="3.5" height="3.5" rx="0.8" class="core-dark" />
+          <rect x="44" y="21.5" width="12" height="3.5" rx="1" class="core-dark" />
+          <g transform="rotate(-45 50 50)">
+            <rect x="48.2" y="10.5" width="3.6" height="3.6" rx="0.8" class="core-dark" />
+            <path d="M47,18.5 A4.5,4.5 0 1,0 53,18.5 L51.2,20.2 A2.3,2.3 0 1,1 48.8,20.2 Z" class="core-dark" />
+            <path d="M45.5,24.5 A12,12 0 0,1 54.5,24.5" class="core-stroke" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M46.5,27.5 A10,10 0 0,1 53.5,27.5" class="core-stroke" stroke-width="1.6" stroke-linecap="round" />
+          </g>
+        </g>
+      </defs>
+      <path class="core-plate" d="M13,0 h74 a13,13 0 0 1 13,13 v74 a13,13 0 0 1 -13,13 h-74 a13,13 0 0 1 -13,-13 v-74 a13,13 0 0 1 13,-13 z" />
+      <g transform="translate(50 50)">
+        <circle r="24" class="core-stroke" stroke-width="8.5" />
+        <rect x="-5.5" y="-29" width="11" height="5" rx="1" class="core-dark" />
+        <rect x="-5.5" y="24" width="11" height="5" rx="1" class="core-dark" />
+        <rect x="-29" y="-5.5" width="5" height="11" rx="1" class="core-dark" />
+        <rect x="24" y="-5.5" width="5" height="11" rx="1" class="core-dark" />
       </g>
+      <circle cx="50" cy="50" r="16.5" class="core-stroke" stroke-width="3.2" />
+      <circle cx="50" cy="50" r="10.5" class="core-stroke" stroke-width="3.2" />
+      <circle cx="50" cy="50" r="5.5" class="core-dark" />
+      <use href="#core-quadrant" />
+      <use href="#core-quadrant" transform="rotate(90 50 50)" />
+      <use href="#core-quadrant" transform="rotate(180 50 50)" />
+      <use href="#core-quadrant" transform="rotate(270 50 50)" />
     </g>
-    <rect class="uninstalled-outline" x="-4" y="-4" width="48" height="48" rx="7" />
+    <rect class="uninstalled-outline" x="-7.6" y="-7.6" width="115.2" height="115.2" rx="13.2" />
   </g>
 
-  <g id="node-pressurizer" class="component tank" transform="translate(42, 272)">
+  <g id="node-pressurizer" class="component tank" transform="translate(42, 280)">
     <rect class="tank-box" width="100" height="24" rx="5" />
     <text class="label-title" x="50" y="16" text-anchor="middle">Pressurizer</text>
   </g>
 
   <g id="node-sg-c" class="component steam-generator is-uninstalled" transform="translate(148, 314) scale(1.32)">
     <g class="sg-box">
-      <rect class="sg-card" width="40" height="40" rx="5" />
-      <g class="sg-vessel" stroke-width="1.2" fill="none">
-        <path d="M9.4,7 C9.4,2.8 30.6,2.8 30.6,7 L30.6,33 C30.6,37.2 9.4,37.2 9.4,33 Z" />
-        <line x1="9.4" y1="9.4" x2="30.6" y2="9.4" stroke-width="1.8" />
-        <line x1="9.4" y1="30.6" x2="30.6" y2="30.6" stroke-width="1.8" />
-        <path d="M12.5,9.4 L12.5,27 Q14,30 15.6,27 L15.6,9.4" />
-        <path d="M18.4,9.4 L18.4,27 Q20,30 21.6,27 L21.6,9.4" />
-        <path d="M24.4,9.4 L24.4,27 Q26,30 27.5,27 L27.5,9.4" />
-      </g>
+      <use href="#steam-generator-icon" />
     </g>
     <rect class="uninstalled-outline" x="-4" y="-4" width="48" height="48" rx="7" />
   </g>
 
-  <g id="node-from-loop-a" class="component tank" transform="translate(480, 272)">
+  <g id="node-from-loop-a" class="component tank" transform="translate(480, 280)">
     <rect class="tank-box" width="100" height="24" rx="5" />
     <text class="label-title" x="50" y="16" text-anchor="middle">From loop A</text>
   </g>
@@ -519,7 +576,7 @@
       <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
       <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
-    <g id="valve-sg-c-outlet" class="component valve is-open" transform="translate(417, 284)">
+    <g id="valve-sg-c-outlet" class="component valve is-open" transform="translate(417, 292)">
       <use href="#valve-h" class="valve-body" />
       <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
       <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
@@ -534,11 +591,15 @@
       <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
       <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
-    <g id="valve-letdown" class="component valve" transform="translate(617, 284)">
+    <g id="valve-letdown" class="component valve" transform="translate(617, 292)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
     <g id="valve-drain" class="component valve" transform="translate(865, 340)">
       <use href="#valve-h" class="valve-body" />
+      <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
+      <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
   </g>
 
@@ -556,7 +617,7 @@
     <text id="label-sg-a-inlet-val" class="label-val" x="367" y="213" text-anchor="middle">0 %</text>
     <text id="label-pump-a1-name" class="label-muted" x="256" y="222" text-anchor="middle">Pump A1</text>
     <text id="label-pump-a1-ordered" class="pump-ordered" x="256" y="234" text-anchor="middle"></text>
-    <text id="label-pump-a1-val" class="pump-current" x="256" y="252" text-anchor="middle">OFF</text>
+    <text id="label-pump-a1-val" class="pump-current" x="256" y="246" text-anchor="middle">OFF</text>
 
     <text id="label-core-name" class="label-title" x="486" y="102" text-anchor="start">Core</text>
 
@@ -570,25 +631,26 @@
     <text id="label-sg-b-suction-val" class="label-val" x="715" y="213" text-anchor="middle">0 %</text>
     <text id="label-pump-b1-name" class="label-muted" x="644" y="222" text-anchor="middle">Pump B1</text>
     <text id="label-pump-b1-ordered" class="pump-ordered" x="644" y="234" text-anchor="middle"></text>
-    <text id="label-pump-b1-val" class="pump-current" x="644" y="252" text-anchor="middle">OFF</text>
+    <text id="label-pump-b1-val" class="pump-current" x="644" y="246" text-anchor="middle">OFF</text>
 
     <text id="label-sg-c-name" class="label-title" x="132" y="346" text-anchor="end">SG C</text>
     <text id="label-sg-c-flow" class="label-val flow-unknown" x="290" y="302" text-anchor="middle">???? L/min</text>
-    <text id="label-sg-c-outlet-name" class="label-muted" x="417" y="262" text-anchor="middle">Outlet</text>
-    <text id="label-sg-c-outlet-val" class="label-val" x="417" y="308" text-anchor="middle">100 %</text>
-    <text id="label-sg-c-suction-name" class="label-muted" x="241" y="440" text-anchor="middle">Suction</text>
+    <text id="label-sg-c-outlet-name" class="label-muted" x="417" y="270" text-anchor="middle">Outlet</text>
+    <text id="label-sg-c-outlet-val" class="label-val" x="417" y="316" text-anchor="middle">100 %</text>
+    <text id="label-sg-c-suction-name" class="label-muted" x="241" y="424" text-anchor="middle">Suction</text>
     <text id="label-sg-c-suction-val" class="label-val" x="241" y="372" text-anchor="middle">100 %</text>
-    <text id="label-sg-c-inlet-name" class="label-muted" x="419" y="440" text-anchor="middle">Inlet</text>
+    <text id="label-sg-c-inlet-name" class="label-muted" x="419" y="424" text-anchor="middle">Inlet</text>
     <text id="label-sg-c-inlet-val" class="label-val" x="419" y="372" text-anchor="middle">100 %</text>
     <text id="label-pump-c1-name" class="label-muted" x="325" y="368" text-anchor="middle">Pump C1</text>
-    <text id="label-pump-c1-val" class="pump-current" x="325" y="338" text-anchor="middle">OFF</text>
-    <text id="label-pump-c1-ordered" class="pump-ordered" x="325" y="350" text-anchor="middle"></text>
+    <text id="label-pump-c1-val" class="pump-current" x="325" y="344" text-anchor="middle">OFF</text>
+    <text id="label-pump-c1-ordered" class="pump-ordered" x="325" y="356" text-anchor="middle"></text>
 
-    <text id="label-letdown-name" class="label-muted" x="617" y="262" text-anchor="middle">Letdown</text>
-    <text id="label-letdown-val" class="label-val" x="617" y="308" text-anchor="middle">0 %</text>
-    <text id="label-charging-pump-name" class="label-muted" x="607" y="350" text-anchor="middle">Charging pump</text>
-    <text id="label-charging-pump-val" class="label-val" x="607" y="330" text-anchor="middle">OFF</text>
-    <text id="label-drain-name" class="label-muted" x="865" y="318" text-anchor="middle">Drain</text>
+    <text id="label-letdown-name" class="label-muted" x="617" y="270" text-anchor="middle">Letdown</text>
+    <text id="label-letdown-val" class="label-val" x="617" y="316" text-anchor="middle">0 %</text>
+    <text id="label-charging-pump-name" class="label-muted" x="607" y="368" text-anchor="middle">Charging pump</text>
+    <text id="label-charging-pump-val" class="pump-current" x="607" y="344" text-anchor="middle">0%</text>
+    <text id="label-charging-pump-ordered" class="pump-ordered" x="607" y="356" text-anchor="middle">SWITCH OFF</text>
+    <text id="label-drain-name" class="label-muted" x="865" y="318" text-anchor="middle">CST drain</text>
     <text id="label-drain-val" class="label-val" x="865" y="364" text-anchor="middle">0 %</text>
   </g>
 </svg>

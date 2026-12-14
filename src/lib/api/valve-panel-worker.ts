@@ -15,21 +15,58 @@ interface ValveEntry {
 	actuator?: string;
 	State?: {
 		BypassMode?: boolean;
+		IsOpened?: boolean;
+		IsClosed?: boolean;
+		isClosed?: boolean;
 	};
 	state?: {
 		BypassMode?: boolean;
 		byPassMode?: boolean;
+		IsOpened?: boolean;
+		isOpened?: boolean;
+		isClosed?: boolean;
 	};
 }
 
 interface ValvePanel {
 	valves?: Record<string, ValveEntry>;
+	vessels?: Record<string, { Volume?: unknown; volume?: unknown }>;
+	pumps?: Record<
+		string,
+		{
+			Flow?: unknown;
+			flow?: unknown;
+			State?: {
+				Overload?: unknown;
+				Dry?: unknown;
+			};
+			state?: {
+				Overload?: unknown;
+				overload?: unknown;
+				Dry?: unknown;
+				dry?: unknown;
+			};
+		}
+	>;
 }
 
 export interface PanelValveState {
 	opening?: number;
 	actuator?: 'OPEN' | 'CLOSE';
 	bypassMode?: boolean;
+	opened?: boolean;
+	closed?: boolean;
+}
+
+export interface VesselState {
+	filled?: number;
+	capacity?: number;
+}
+
+export interface PanelPumpState {
+	flow?: [number, number];
+	overloaded?: boolean;
+	dry?: boolean;
 }
 
 export interface CondenserValveState {
@@ -44,6 +81,14 @@ export interface CondenserValveState {
 			exhaustActuator?: 'OPEN' | 'CLOSE';
 			ventActuator?: 'OPEN' | 'CLOSE';
 			admissionActuator?: 'OPEN' | 'CLOSE';
+			feedOpened?: boolean;
+			feedClosed?: boolean;
+			exhaustOpened?: boolean;
+			exhaustClosed?: boolean;
+			ventOpened?: boolean;
+			ventClosed?: boolean;
+			admissionOpened?: boolean;
+			admissionClosed?: boolean;
 			bypassMode?: boolean;
 			feedBypassMode?: boolean;
 			exhaustBypassMode?: boolean;
@@ -52,11 +97,25 @@ export interface CondenserValveState {
 		}
 	>;
 	valves: Record<string, PanelValveState>;
+	vessels: Record<string, VesselState>;
+	pumps: Record<string, PanelPumpState>;
 	error: string | null;
 }
 
 export type CondenserValve = 'feed' | 'exhaust' | 'vent' | 'admission';
 export type ValveOperation = 'OPEN' | 'OFF' | 'CLOSE';
+
+export function valveOperationState(state: {
+	actuator?: 'OPEN' | 'CLOSE';
+	opened?: boolean;
+	closed?: boolean;
+}): { operation: ValveOperation; complete: boolean } {
+	const operation = state.actuator ?? 'OFF';
+	return {
+		operation,
+		complete: operation === 'OPEN' ? state.opened === true : operation === 'CLOSE' && state.closed === true
+	};
+}
 
 function condenserValveVariable(loop: number, valve: CondenserValve): string {
 	const suffix = loop.toString().padStart(2, '0');
@@ -82,6 +141,51 @@ function readBypassMode(panel: ValvePanel, name: string): boolean | undefined {
 	const entry = panel.valves?.[name];
 	const rawValue = entry?.State?.BypassMode ?? entry?.state?.BypassMode ?? entry?.state?.byPassMode;
 	return typeof rawValue === 'boolean' ? rawValue : undefined;
+}
+
+function readEndStop(
+	panel: ValvePanel,
+	name: string,
+	end: 'opened' | 'closed'
+): boolean | undefined {
+	const entry = panel.valves?.[name];
+	const rawValue =
+		end === 'opened'
+			? entry?.State?.IsOpened ?? entry?.state?.IsOpened ?? entry?.state?.isOpened
+			: entry?.State?.IsClosed ?? entry?.State?.isClosed ?? entry?.state?.isClosed;
+	return typeof rawValue === 'boolean' ? rawValue : undefined;
+}
+
+function readVesselVolume(panel: ValvePanel, name: string): VesselState {
+	const rawVolume = panel.vessels?.[name]?.Volume ?? panel.vessels?.[name]?.volume;
+	if (!Array.isArray(rawVolume)) return {};
+
+	const filled = Number(rawVolume[0]);
+	const capacity = Number(rawVolume[1]);
+	return {
+		filled: Number.isFinite(filled) ? filled : undefined,
+		capacity: Number.isFinite(capacity) ? capacity : undefined
+	};
+}
+
+function readPumpFlow(panel: ValvePanel, name: string): PanelPumpState {
+	const pump = panel.pumps?.[name];
+	const rawFlow = pump?.Flow ?? pump?.flow;
+	const overload =
+		pump?.State?.Overload ?? pump?.state?.Overload ?? pump?.state?.overload;
+	const dry = pump?.State?.Dry ?? pump?.state?.Dry ?? pump?.state?.dry;
+	let flow: [number, number] | undefined;
+	if (Array.isArray(rawFlow)) {
+		const current = Number(rawFlow[0]);
+		const maximum = Number(rawFlow[1]);
+		if (Number.isFinite(current) && Number.isFinite(maximum)) flow = [current, maximum];
+	}
+
+	return {
+		flow,
+		overloaded: typeof overload === 'boolean' ? overload : undefined,
+		dry: typeof dry === 'boolean' ? dry : undefined
+	};
 }
 
 function bypassValveVariable(loop: number): string {
@@ -125,7 +229,7 @@ async function fetchValvePanel(connection: ServerConnection): Promise<ValvePanel
 }
 
 export const condenserValves = readable<CondenserValveState>(
-	{ loops: {}, valves: {}, error: null },
+	{ loops: {}, valves: {}, vessels: {}, pumps: {}, error: null },
 	(set) => {
 		if (typeof window === 'undefined') return;
 
@@ -151,9 +255,20 @@ export const condenserValves = readable<CondenserValveState>(
 							{
 								opening: readPercent(panel, name),
 								actuator: readActuator(panel, name),
-								bypassMode: readBypassMode(panel, name)
+								bypassMode: readBypassMode(panel, name),
+								opened: readEndStop(panel, name, 'opened'),
+								closed: readEndStop(panel, name, 'closed')
 							}
 						])
+					),
+					vessels: Object.fromEntries(
+						Object.keys(panel.vessels ?? {}).map((name) => [
+							name,
+							readVesselVolume(panel, name)
+						])
+					),
+					pumps: Object.fromEntries(
+						Object.keys(panel.pumps ?? {}).map((name) => [name, readPumpFlow(panel, name)])
 					),
 					loops: Object.fromEntries(
 						[1, 2, 3].map((loop) => {
@@ -166,12 +281,42 @@ export const condenserValves = readable<CondenserValveState>(
 										panel,
 										condenserValveVariable(loop, 'feed')
 									),
+									feedOpened: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'feed'),
+										'opened'
+									),
+									feedClosed: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'feed'),
+										'closed'
+									),
 									exhaustActuator: readActuator(
 										panel,
 										condenserValveVariable(loop, 'exhaust')
 									),
+									exhaustOpened: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'exhaust'),
+										'opened'
+									),
+									exhaustClosed: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'exhaust'),
+										'closed'
+									),
 									vent: readPercent(panel, condenserValveVariable(loop, 'vent')),
 									ventActuator: readActuator(panel, condenserValveVariable(loop, 'vent')),
+									ventOpened: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'vent'),
+										'opened'
+									),
+									ventClosed: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'vent'),
+										'closed'
+									),
 									admission: readPercent(
 										panel,
 										condenserValveVariable(loop, 'admission')
@@ -179,6 +324,16 @@ export const condenserValves = readable<CondenserValveState>(
 									admissionActuator: readActuator(
 										panel,
 										condenserValveVariable(loop, 'admission')
+									),
+									admissionOpened: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'admission'),
+										'opened'
+									),
+									admissionClosed: readEndStop(
+										panel,
+										condenserValveVariable(loop, 'admission'),
+										'closed'
 									),
 									bypassMode: readBypassMode(panel, bypassValveVariable(loop)),
 									feedBypassMode: readBypassMode(
@@ -208,6 +363,8 @@ export const condenserValves = readable<CondenserValveState>(
 				set({
 					loops: {},
 					valves: {},
+					vessels: {},
+					pumps: {},
 					error: error instanceof Error ? error.message : 'Could not read valve panel.'
 				});
 			} finally {
@@ -221,7 +378,7 @@ export const condenserValves = readable<CondenserValveState>(
 			window.clearTimeout(timeout);
 			if (nextConnection) markServerConnectionTesting();
 			else markServerConnectionDisconnected();
-			set({ loops: {}, valves: {}, error: null });
+			set({ loops: {}, valves: {}, vessels: {}, pumps: {}, error: null });
 			void poll();
 		});
 

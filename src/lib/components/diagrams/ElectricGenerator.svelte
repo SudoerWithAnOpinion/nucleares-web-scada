@@ -44,14 +44,19 @@
 
 		return rawValue === undefined || !Number.isFinite(value) ? undefined : value;
 	});
-	let generatorPower = $derived.by(() => {
+	let generatorPowerKw = $derived.by(() => {
 		const rawValue = $gameVariables.values[`GENERATOR_${generatorIndex}_KW`];
 		const value = Number(rawValue);
 
-		return rawValue === undefined || !Number.isFinite(value)
-			? undefined
-			: Math.round(Math.max(0, value)).toString().padStart(4, '0');
+		return rawValue === undefined || !Number.isFinite(value) ? undefined : Math.max(0, value);
 	});
+	let generatorPower = $derived(
+		generatorPowerKw === undefined
+			? undefined
+			: generatorPowerKw > 9999
+				? Math.round(generatorPowerKw / 1000).toString().padStart(4, '0')
+				: Math.round(generatorPowerKw).toString().padStart(4, '0')
+	);
 	let turbineRpmValue = $derived.by(() => {
 		const rawValue = $gameVariables.values[`STEAM_TURBINE_${generatorIndex}_RPM`];
 		const value = Number(rawValue);
@@ -105,7 +110,7 @@
 		label.replaceChildren(leadingZero, document.createTextNode(text.slice(match[1].length)));
 	}
 
-	let previousRpm: number | undefined;
+	let rpmHistory: number[] = [];
 	let rpmTrend: 'stable' | 'unstable' = 'stable';
 
 	$effect(() => {
@@ -116,13 +121,14 @@
 		svg.classList.toggle('is-uninstalled', !installed);
 		svg.classList.toggle('breaker-closed', breakerClosed === true);
 
+		const simulationSpeed = Number($gameVariables.values.GAME_SIM_SPEED);
 		if (turbineRpmValue === undefined || turbineRpmValue <= 0) {
 			rpmTrend = 'stable';
-		} else {
-			const delta = turbineRpmValue - (previousRpm ?? turbineRpmValue);
+		} else if (simulationSpeed > 0) {
+			rpmHistory = [...rpmHistory, turbineRpmValue].slice(-3);
+			const delta = turbineRpmValue - (rpmHistory[0] ?? turbineRpmValue);
 			rpmTrend = Math.abs(delta) >= 2 ? 'unstable' : 'stable';
 		}
-		previousRpm = turbineRpmValue;
 
 		const running = installed && (turbineRpmValue ?? 0) > 0;
 		const minimumTorqueLight = svg.querySelector<SVGCircleElement>('#minimum-torque-light');
@@ -133,6 +139,13 @@
 		const stableRpmLight = svg.querySelector<SVGCircleElement>('#stable-rpm-light');
 		stableRpmLight?.classList.toggle('is-running', running && rpmTrend === 'unstable');
 		stableRpmLight?.classList.toggle('is-stable', running && rpmTrend === 'stable');
+		const megawatts = generatorPowerKw !== undefined && generatorPowerKw > 9999;
+		const kilowattLabel = svg.querySelector<SVGTextElement>('#generator-power-kw');
+		const megawattLabel = svg.querySelector<SVGTextElement>('#generator-power-mw');
+		kilowattLabel?.style.setProperty('fill', megawatts ? '#cbd5e1' : '#4ade80');
+		kilowattLabel?.style.setProperty('opacity', megawatts ? '0.35' : '1');
+		megawattLabel?.style.setProperty('fill', megawatts ? '#4ade80' : '#cbd5e1');
+		megawattLabel?.style.setProperty('opacity', megawatts ? '1' : '0.35');
 
 		const values = {
 			generator: `GEN ${generator.toString().padStart(2, '0')}`,

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import ElectricGenerator, { type GeneratorId, type Props } from './ElectricGenerator.svelte';
 	import ElectricDemand from './ElectricDemand.svelte';
+	import ElectricResistorBank from './ElectricResistorBank.svelte';
+	import ElectricTransformers from './ElectricTransformers.svelte';
 
 	export interface GeneratorValues extends Omit<Props, 'generator'> {
 		generator: GeneratorId;
@@ -24,17 +26,26 @@
 	<section aria-label="Electric demand">
 		<ElectricDemand />
 	</section>
+	<section aria-label="Electric resistor bank">
+		<ElectricResistorBank />
+	</section>
+	<section aria-label="Electric transformers">
+		<ElectricTransformers />
+	</section>
 </div>
 
 <style>
 	.group {
 		display: grid;
-		width: min(100%, calc((100vh - 8rem) * 528 / 388));
+		width: min(100%, calc((100vh - 8rem) * 1136 / 388));
 		height: auto;
 		margin-inline: auto;
-		aspect-ratio: 528 / 388;
+		aspect-ratio: 1136 / 388;
 		gap: 0;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns:
+			repeat(4, minmax(0, 132fr))
+			minmax(0, 335fr)
+			minmax(0, 273fr);
 	}
 
 	section {

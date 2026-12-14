@@ -6,10 +6,23 @@ import {
 	markServerConnectionTesting,
 	serverConnection
 } from '#lib/stores/server-connection.ts';
-import type { GameBatchResponse, GameVariableSnapshot, GameVariableValues } from './game-api.types';
+import type {
+	FacilityInventory,
+	GameBatchResponse,
+	GameVariableSnapshot,
+	GameVariableValues,
+	ResistorBankTelemetry
+} from './game-api.types';
 
 const pollIntervalMs = 1000;
 const batchVariable = 'WEBSERVER_BATCH_GET';
+const inventoryVariable = 'INVENTORY_HTML';
+const resistorBanksVariable = 'RESISTOR_BANKS_JSON';
+const emptyInventory = (): FacilityInventory => ({
+	resistorBanks: [],
+	transformers: [],
+	chargingPumpInstalled: false
+});
 
 function parseBatchResponse(rawResponse: string): GameVariableValues {
 	const parsed = JSON.parse(rawResponse) as GameBatchResponse;
@@ -37,8 +50,95 @@ async function fetchBatch(connection: ServerConnection): Promise<GameVariableVal
 	return parseBatchResponse(await response.text());
 }
 
+function normalizeInventoryText(rawHtml: string): string {
+	return rawHtml
+		.replace(/<(?:br|\/(?:div|p|li|tr|td))\b[^>]*>/gi, '\n')
+		.replace(/<[^>]+>/g, '')
+		.replace(/&nbsp;/gi, ' ')
+		.replace(/&amp;/gi, '&')
+		.replace(/\r/g, '');
+}
+
+export function parseFacilityInventory(rawHtml: string): FacilityInventory {
+	const text = normalizeInventoryText(rawHtml);
+	const inventory = emptyInventory();
+
+	for (const match of text.matchAll(
+		/Resistor Bank\s*\|\s*\d+\/\d+\s*\|\s*Class:\s*Class\s+([A-Z])\s*\|\s*Slot:\s*(\d+)\s*\|\s*Capacity:\s*([\d,._]+)\s*kW/gi
+	)) {
+		inventory.resistorBanks.push({
+			slot: Number(match[2]),
+			classLetter: match[1].toUpperCase(),
+			capacityKw: Number(match[3].replace(/[,_]/g, ''))
+		});
+	}
+
+	for (const match of text.matchAll(
+		/Transformer\s*\|\s*\d+\/\d+\s*\|\s*Class\s+Class\s+([A-Z])\s+Transformer\s+in\s+Slot:\s*(\d+)\s*\|\s*Rated Capacity:\s*([\d,._]+)\s*kW/gi
+	)) {
+		inventory.transformers.push({
+			slot: Number(match[2]),
+			classLetter: match[1].toUpperCase(),
+			capacityKw: Number(match[3].replace(/[,_]/g, ''))
+		});
+	}
+
+	inventory.chargingPumpInstalled = text
+		.split('\n')
+		.some(
+			(line) =>
+				/\bFreight Pump\b/i.test(line) &&
+				/Location:\s*Feedwater Circuit\s*\|\s*CORE COOLING CIRCUIT/i.test(line)
+		);
+
+	return inventory;
+}
+
+async function fetchInventory(connection: ServerConnection): Promise<FacilityInventory> {
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', inventoryVariable);
+
+	const response = await fetch(url, { cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Game API inventory request returned ${response.status}.`);
+	}
+
+	return parseFacilityInventory(await response.text());
+}
+
+interface ResistorBanksResponse {
+	resistors?: Record<string, { IsInstalled?: unknown; Temperature?: unknown }>;
+}
+
+export function parseResistorBanks(rawResponse: string): ResistorBankTelemetry[] {
+	const parsed = JSON.parse(rawResponse) as ResistorBanksResponse;
+
+	return Object.entries(parsed.resistors ?? {}).flatMap(([name, resistor]) => {
+		const match = name.match(/_(\d+)$/);
+		const slot = match ? Number(match[1]) : NaN;
+		const isInstalledValue = Number(resistor.IsInstalled);
+		const temperature = Number(resistor.Temperature);
+
+		return Number.isInteger(slot) && Number.isFinite(isInstalledValue) && Number.isFinite(temperature)
+			? [{ slot, isInstalled: isInstalledValue !== 0, temperature }]
+			: [];
+	});
+}
+
+async function fetchResistorBanks(connection: ServerConnection): Promise<ResistorBankTelemetry[]> {
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', resistorBanksVariable);
+
+	const response = await fetch(url, { cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Game API resistor bank request returned ${response.status}.`);
+	}
+
+	return parseResistorBanks(await response.text());
+}
+
 export const gameVariables = readable<GameVariableSnapshot>(
-	{ values: {}, error: null, updatedAt: null },
+	{ values: {}, inventory: emptyInventory(), resistorBanks: [], error: null, updatedAt: null },
 	(set) => {
 		if (typeof window === 'undefined') return;
 
@@ -56,13 +156,25 @@ export const gameVariables = readable<GameVariableSnapshot>(
 			running = true;
 
 			try {
-				const values = await fetchBatch(connection);
+				const [values, inventory, resistorBanks] = await Promise.all([
+					fetchBatch(connection),
+					fetchInventory(connection),
+					fetchResistorBanks(connection)
+				]);
 				markServerConnectionConnected();
-				set({ values, error: null, updatedAt: Date.now() });
+				set({
+					values,
+					inventory,
+					resistorBanks,
+					error: null,
+					updatedAt: Date.now()
+				});
 			} catch (error) {
 				markServerConnectionDisconnected();
 				set({
 					values: {},
+					inventory: emptyInventory(),
+					resistorBanks: [],
 					error: error instanceof Error ? error.message : 'Could not read game batch values.',
 					updatedAt: null
 				});
@@ -77,7 +189,13 @@ export const gameVariables = readable<GameVariableSnapshot>(
 			window.clearTimeout(timeout);
 			if (nextConnection) markServerConnectionTesting();
 			else markServerConnectionDisconnected();
-			set({ values: {}, error: null, updatedAt: null });
+			set({
+				values: {},
+				inventory: emptyInventory(),
+				resistorBanks: [],
+				error: null,
+				updatedAt: null
+			});
 			void poll();
 		});
 

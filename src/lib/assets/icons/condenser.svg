@@ -1,9 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 68">
-  <rect width="64" height="68" rx="8" fill="#e9edf2" />
-  <g stroke="#296299" stroke-width="1.5" fill="none">
-    <path d="M12 16h40v36H12z" />
-    <path d="M18 12v8M46 12v8M18 52v6M46 52v6" stroke-width="2.5" />
-    <path d="M20 22v24M28 22v24M36 22v24M44 22v24" />
-    <path d="M12 28h40M12 40h40" stroke-width="2.5" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 212 212" width="212" height="212" role="img" aria-label="Condenser Coil Schematic Icon">
+  <rect x="14" y="14" width="212" height="212" rx="26" fill="#ffffff" />
+  <g transform="translate(18, 30)">
+    <defs>
+      <path id="coilTube" d="M 176 34
+           L 54 34
+           A 11 11 0 0 0 54 56
+           L 152 56
+           A 11 11 0 0 1 152 78
+           L 54 78
+           A 11 11 0 0 0 54 100
+           L 152 100
+           A 11 11 0 0 1 152 122
+           L 54 122
+           A 12 12 0 0 0 54 146
+           L 176 146" fill="none" />
+
+      <g id="finSlats">
+        <line x1="66" y1="38" x2="66" y2="142" />
+        <line x1="77" y1="38" x2="77" y2="142" />
+        <line x1="88" y1="38" x2="88" y2="142" />
+        <line x1="99" y1="38" x2="99" y2="142" />
+        <line x1="110" y1="38" x2="110" y2="142" />
+        <line x1="121" y1="38" x2="121" y2="142" />
+        <line x1="132" y1="38" x2="132" y2="142" />
+        <line x1="143" y1="38" x2="143" y2="142" />
+      </g>
+    </defs>
+    <rect x="58" y="36" width="90" height="108" fill="#474e52" />
+    <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="square">
+      <use href="#finSlats" />
+    </g>
+    <rect x="36.7" y="24" width="21.3" height="132" rx="6" ry="6" fill="#ffffff" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" />
+    <rect x="148" y="24" width="21.3" height="132" rx="6" ry="6" fill="#ffffff" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" />
+    <use href="#coilTube" stroke="#0d1117" stroke-width="11" stroke-linecap="square" stroke-linejoin="round" />
+    <use href="#coilTube" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="round" />
   </g>
 </svg>

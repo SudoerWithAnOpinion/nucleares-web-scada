@@ -10,6 +10,7 @@
 		condenserValves,
 		operateCondenserValve,
 		operatePanelValve,
+		valveOperationState,
 		type ValveOperation
 	} from '#lib/api/valve-panel-worker.ts';
 
@@ -31,6 +32,10 @@
 		b3: 'VALVULA_ENTRE_BC_Y_EVA_02',
 		c3: 'VALVULA_ENTRE_BC_Y_EVA_03'
 	};
+	const cstDrainValveVariable = 'Valvula_Purgar_Coolant';
+	let cstDrainValve = $derived($condenserValves.valves[cstDrainValveVariable] ?? {});
+	const reliefFeedValveVariable = 'Valvula_Descargar_REF';
+	let reliefFeedValve = $derived($condenserValves.valves[reliefFeedValveVariable] ?? {});
 	const primaryInletValveVariables = {
 		a1: 'VALVULA_ENTRADA_NUCLEO_01',
 		b1: 'VALVULA_ENTRADA_NUCLEO_02',
@@ -101,8 +106,170 @@
 		'.component-turbine-b': turbineIsUninstalled(1),
 		'.component-turbine-c': turbineIsUninstalled(2)
 	}));
+	const turbineBypassOpening = (index: number) => {
+		const rawValue = $gameVariables.values[`STEAM_TURBINE_${index}_BYPASS_ACTUAL`];
+		const value = Number(rawValue);
+		return rawValue === undefined || !Number.isFinite(value)
+			? undefined
+			: Math.max(0, Math.min(100, value));
+	};
+	const pumpStatusColor = (loop: 'a' | 'b' | 'c') => {
+		const uninstalled = optionalComponents[`.component-pump-${loop}1`];
+		if (uninstalled) return '#64748b';
+		return '#ffffff';
+	};
+	const valveStatusColor = (opening: number | undefined) =>
+		opening === undefined
+			? '#64748b'
+			: opening <= 0
+				? '#A42116'
+				: opening >= 100
+					? '#4CA930'
+					: '#E0C33F';
 	let diagramState = $derived({
 		...diagram,
+		styles: {
+			...diagram.styles,
+			'status-cst-drain': {
+				...diagram.styles?.['status-cst-drain'],
+				stroke:
+					cstDrainValve.opening === undefined
+						? '#64748b'
+						: cstDrainValve.opening <= 0
+							? '#A42116'
+							: cstDrainValve.opening >= 100
+								? '#4CA930'
+								: '#E0C33F'
+			},
+			'status-relief-feed': {
+				...diagram.styles?.['status-relief-feed'],
+				stroke:
+					reliefFeedValve.opening === undefined
+						? '#64748b'
+						: reliefFeedValve.opening <= 0
+							? '#A42116'
+							: reliefFeedValve.opening >= 100
+								? '#4CA930'
+								: '#E0C33F'
+			},
+			'status-inlet-a': {
+				...diagram.styles?.['status-inlet-a'],
+				stroke:
+					primaryInletValves.a1.opening === undefined
+						? '#64748b'
+						: primaryInletValves.a1.opening <= 0
+							? '#A42116'
+							: primaryInletValves.a1.opening >= 100
+								? '#4CA930'
+								: '#E0C33F'
+			},
+			'status-inlet-b': {
+				...diagram.styles?.['status-inlet-b'],
+				stroke:
+					primaryInletValves.b1.opening === undefined
+						? '#64748b'
+						: primaryInletValves.b1.opening <= 0
+							? '#A42116'
+							: primaryInletValves.b1.opening >= 100
+								? '#4CA930'
+								: '#E0C33F'
+			},
+			'status-inlet-c': {
+				...diagram.styles?.['status-inlet-c'],
+				stroke:
+					primaryInletValves.c1.opening === undefined
+						? '#64748b'
+						: primaryInletValves.c1.opening <= 0
+							? '#A42116'
+							: primaryInletValves.c1.opening >= 100
+								? '#4CA930'
+								: '#E0C33F'
+			},
+			'status-pump-a1': {
+				...diagram.styles?.['status-pump-a1'],
+				stroke: diagram.styles?.['status-pump-a1']?.stroke ?? pumpStatusColor('a')
+			},
+			'status-pump-b1': {
+				...diagram.styles?.['status-pump-b1'],
+				stroke: diagram.styles?.['status-pump-b1']?.stroke ?? pumpStatusColor('b')
+			},
+			'status-pump-c1': {
+				...diagram.styles?.['status-pump-c1'],
+				stroke: diagram.styles?.['status-pump-c1']?.stroke ?? pumpStatusColor('c')
+			},
+			'status-outlet-a': {
+				...diagram.styles?.['status-outlet-a'],
+				stroke: valveStatusColor(primaryOutletValves.a2.opening)
+			},
+			'status-outlet-b': {
+				...diagram.styles?.['status-outlet-b'],
+				stroke: valveStatusColor(primaryOutletValves.b2.opening)
+			},
+			'status-outlet-c': {
+				...diagram.styles?.['status-outlet-c'],
+				stroke: valveStatusColor(primaryOutletValves.c2.opening)
+			},
+			'status-suction-a': {
+				...diagram.styles?.['status-suction-a'],
+				stroke: valveStatusColor(primarySuctionValves.a3.opening)
+			},
+			'status-suction-b': {
+				...diagram.styles?.['status-suction-b'],
+				stroke: valveStatusColor(primarySuctionValves.b3.opening)
+			},
+			'status-suction-c': {
+				...diagram.styles?.['status-suction-c'],
+				stroke: valveStatusColor(primarySuctionValves.c3.opening)
+			},
+			'status-bypass-a': {
+				...diagram.styles?.['status-bypass-a'],
+				stroke: valveStatusColor(turbineBypassOpening(0))
+			},
+			'status-bypass-b': {
+				...diagram.styles?.['status-bypass-b'],
+				stroke: valveStatusColor(turbineBypassOpening(1))
+			},
+			'status-bypass-c': {
+				...diagram.styles?.['status-bypass-c'],
+				stroke: valveStatusColor(turbineBypassOpening(2))
+			},
+			'status-admission-a': {
+				...diagram.styles?.['status-admission-a'],
+				stroke: valveStatusColor(loopAValves.admission)
+			},
+			'status-exhaust-a': {
+				...diagram.styles?.['status-exhaust-a'],
+				stroke: valveStatusColor(loopAValves.exhaust)
+			},
+			'status-feed-a': {
+				...diagram.styles?.['status-feed-a'],
+				stroke: valveStatusColor(loopAValves.feed)
+			},
+			'status-admission-b': {
+				...diagram.styles?.['status-admission-b'],
+				stroke: valveStatusColor(loopBValves.admission)
+			},
+			'status-exhaust-b': {
+				...diagram.styles?.['status-exhaust-b'],
+				stroke: valveStatusColor(loopBValves.exhaust)
+			},
+			'status-feed-b': {
+				...diagram.styles?.['status-feed-b'],
+				stroke: valveStatusColor(loopBValves.feed)
+			},
+			'status-admission-c': {
+				...diagram.styles?.['status-admission-c'],
+				stroke: valveStatusColor(loopCValves.admission)
+			},
+			'status-exhaust-c': {
+				...diagram.styles?.['status-exhaust-c'],
+				stroke: valveStatusColor(loopCValves.exhaust)
+			},
+			'status-feed-c': {
+				...diagram.styles?.['status-feed-c'],
+				stroke: valveStatusColor(loopCValves.feed)
+			}
+		},
 		classes: {
 			...diagram.classes,
 			...Object.fromEntries(
@@ -114,6 +281,16 @@
 		},
 		valves: {
 			...diagram.valves,
+			'cst-drain': {
+				...diagram.valves?.['cst-drain'],
+				opening: diagram.valves?.['cst-drain']?.opening ?? cstDrainValve.opening,
+				actuator: diagram.valves?.['cst-drain']?.actuator ?? cstDrainValve.actuator
+			},
+			'relief-feed': {
+				...diagram.valves?.['relief-feed'],
+				opening: diagram.valves?.['relief-feed']?.opening ?? reliefFeedValve.opening,
+				actuator: diagram.valves?.['relief-feed']?.actuator ?? reliefFeedValve.actuator
+			},
 			a1: {
 				...diagram.valves?.a1,
 				opening: diagram.valves?.a1?.opening ?? primaryInletValves.a1.opening,
@@ -204,12 +381,16 @@
 		2: loopBValves,
 		3: loopCValves
 	});
-	let activeValveActuator = $derived(
+	let activeValveOperation = $derived(
 		valveMenu?.kind === 'exhaust'
-			? (exhaustValves[valveMenu.loop].exhaustActuator ?? 'OFF')
+			? valveOperationState({
+					actuator: exhaustValves[valveMenu.loop].exhaustActuator,
+					opened: exhaustValves[valveMenu.loop].exhaustOpened,
+					closed: exhaustValves[valveMenu.loop].exhaustClosed
+				})
 			: valveMenu?.kind === 'panel'
-				? ($condenserValves.valves[valveMenu.variable]?.actuator ?? 'OFF')
-				: 'OFF'
+				? valveOperationState($condenserValves.valves[valveMenu.variable] ?? {})
+				: { operation: 'OFF' as ValveOperation, complete: false }
 	);
 	let activeValveBypassed = $derived(
 		valveMenu?.kind === 'exhaust'
@@ -223,7 +404,7 @@
 		const target = event.target;
 		if (!(target instanceof Element)) return;
 		const valve = target.closest(
-			'#valve-a1, #valve-b1, #valve-c1, #valve-a2, #valve-b2, #valve-c2, #valve-a3, #valve-b3, #valve-c3, #valve-a5, #valve-b5, #valve-c5'
+			'#valve-relief-feed, #valve-cst-drain, #valve-a1, #valve-b1, #valve-c1, #valve-a2, #valve-b2, #valve-c2, #valve-a3, #valve-b3, #valve-c3, #valve-a5, #valve-b5, #valve-c5'
 		);
 		if (!valve) return;
 
@@ -258,7 +439,21 @@
 						? 'c3'
 						: null;
 		valveMenu =
-			primaryInlet !== null
+			valve.id === 'valve-relief-feed'
+				? {
+						kind: 'panel',
+						variable: reliefFeedValveVariable,
+						name: 'Relief/Feed',
+						...position
+					}
+				: valve.id === 'valve-cst-drain'
+				? {
+						kind: 'panel',
+						variable: cstDrainValveVariable,
+						name: 'CST drain',
+						...position
+					}
+				: primaryInlet !== null
 				? {
 						kind: 'panel',
 						variable: primaryInletValveVariables[primaryInlet],
@@ -362,7 +557,19 @@
 				disabled={valveOperationPending}
 				onclick={() => operateExhaustValve(operation as ValveOperation)}
 			>
-				<span class="valve-menu-state" class:is-active={activeValveActuator === operation}></span>
+				<span
+					class="valve-menu-state"
+					class:is-active={activeValveOperation.operation === operation}
+					class:is-complete={activeValveOperation.complete &&
+						activeValveOperation.operation === operation}
+					class:is-moving={!activeValveOperation.complete &&
+						operation !== 'OFF' &&
+						activeValveOperation.operation === operation}
+					class:is-opening={activeValveOperation.operation === 'OPEN' &&
+						operation === 'OPEN'}
+					class:is-closing={activeValveOperation.operation === 'CLOSE' &&
+						operation === 'CLOSE'}
+				></span>
 				<span>{operation}</span>
 			</button>
 		{/each}
@@ -390,6 +597,8 @@
 	}
 
 	.master-loop-diagram :global(#valve-a1),
+	.master-loop-diagram :global(#valve-cst-drain),
+	.master-loop-diagram :global(#valve-relief-feed),
 	.master-loop-diagram :global(#valve-b1),
 	.master-loop-diagram :global(#valve-c1),
 	.master-loop-diagram :global(#valve-a2),
@@ -444,7 +653,7 @@
 
 	.valve-menu-bypassed,
 	.valve-menu-error {
-		color: #facc15;
+		color: #E0C33F;
 	}
 
 	.valve-context-menu button {
@@ -478,10 +687,40 @@
 		height: 7px;
 		flex: 0 0 7px;
 		border-radius: 50%;
+		opacity: 0;
 	}
 
 	.valve-menu-state.is-active {
+		background: #facc15;
+		opacity: 1;
+	}
+
+	.valve-menu-state.is-active.is-complete {
 		background: #22c55e;
+	}
+
+	.valve-menu-state.is-moving {
+		position: relative;
+	}
+
+	.valve-menu-state.is-moving::after {
+		position: absolute;
+		inset: -4px;
+		border: 1.5px solid transparent;
+		border-top-color: #facc15;
+		border-radius: 50%;
+		content: '';
+		animation: valve-menu-spin 700ms linear infinite;
+	}
+
+	.valve-menu-state.is-closing::after {
+		animation-direction: reverse;
+	}
+
+	@keyframes valve-menu-spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	.valve-menu-error {

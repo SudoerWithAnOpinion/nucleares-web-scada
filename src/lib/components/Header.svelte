@@ -172,7 +172,7 @@
 			<a
 				href={resolve('/plant/loop-overview')}
 				aria-current={isPlant ? 'page' : undefined}
-				class="flex items-center gap-3 border-b-2 pb-1 text-left text-base font-semibold uppercase leading-tight tracking-wide text-white no-underline transition-colors hover:text-amber-400 {isReactorCore
+				class="flex items-center gap-3 border-b-2 pb-1 text-left text-base font-semibold uppercase leading-tight tracking-wide text-white no-underline transition-colors hover:text-amber-400 {isPlant
 					? 'border-amber-400'
 					: 'border-transparent'}"
 			>
@@ -184,7 +184,7 @@
 			</a>
 
 			<a
-				href={resolve('/reactor-core/pri-circuit-diagram')}
+				href={resolve('/reactor-core/core')}
 				aria-current={isReactorCore ? 'page' : undefined}
 				class="flex items-center gap-3 border-b-2 pb-1 text-left text-base font-semibold uppercase leading-tight tracking-wide text-white no-underline transition-colors hover:text-amber-400 {isReactorCore
 					? 'border-amber-400'
