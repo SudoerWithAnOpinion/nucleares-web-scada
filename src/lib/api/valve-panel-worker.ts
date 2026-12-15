@@ -39,12 +39,24 @@ interface ValvePanel {
 			State?: {
 				Overload?: unknown;
 				Dry?: unknown;
+				Destroyed?: unknown;
+				UnderConstruction?: unknown;
+				Flooded?: unknown;
+				MaintenanceRequired?: unknown;
 			};
 			state?: {
 				Overload?: unknown;
 				overload?: unknown;
 				Dry?: unknown;
 				dry?: unknown;
+				Destroyed?: unknown;
+				destroyed?: unknown;
+				UnderConstruction?: unknown;
+				underConstruction?: unknown;
+				Flooded?: unknown;
+				flooded?: unknown;
+				MaintenanceRequired?: unknown;
+				maintenanceRequired?: unknown;
 			};
 		}
 	>;
@@ -67,6 +79,10 @@ export interface PanelPumpState {
 	flow?: [number, number];
 	overloaded?: boolean;
 	dry?: boolean;
+	destroyed?: boolean;
+	underConstruction?: boolean;
+	flooded?: boolean;
+	maintenanceRequired?: boolean;
 }
 
 export interface CondenserValveState {
@@ -174,6 +190,17 @@ function readPumpFlow(panel: ValvePanel, name: string): PanelPumpState {
 	const overload =
 		pump?.State?.Overload ?? pump?.state?.Overload ?? pump?.state?.overload;
 	const dry = pump?.State?.Dry ?? pump?.state?.Dry ?? pump?.state?.dry;
+	const destroyed =
+		pump?.State?.Destroyed ?? pump?.state?.Destroyed ?? pump?.state?.destroyed;
+	const underConstruction =
+		pump?.State?.UnderConstruction ??
+		pump?.state?.UnderConstruction ??
+		pump?.state?.underConstruction;
+	const flooded = pump?.State?.Flooded ?? pump?.state?.Flooded ?? pump?.state?.flooded;
+	const maintenanceRequired =
+		pump?.State?.MaintenanceRequired ??
+		pump?.state?.MaintenanceRequired ??
+		pump?.state?.maintenanceRequired;
 	let flow: [number, number] | undefined;
 	if (Array.isArray(rawFlow)) {
 		const current = Number(rawFlow[0]);
@@ -184,7 +211,13 @@ function readPumpFlow(panel: ValvePanel, name: string): PanelPumpState {
 	return {
 		flow,
 		overloaded: typeof overload === 'boolean' ? overload : undefined,
-		dry: typeof dry === 'boolean' ? dry : undefined
+		dry: typeof dry === 'boolean' ? dry : undefined,
+		destroyed: typeof destroyed === 'boolean' ? destroyed : undefined,
+		underConstruction:
+			typeof underConstruction === 'boolean' ? underConstruction : undefined,
+		flooded: typeof flooded === 'boolean' ? flooded : undefined,
+		maintenanceRequired:
+			typeof maintenanceRequired === 'boolean' ? maintenanceRequired : undefined
 	};
 }
 

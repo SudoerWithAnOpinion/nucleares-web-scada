@@ -21,6 +21,10 @@ export interface SteamGeneratorDiagramState {
 		orderedSpeedPct?: number;
 		stopped?: boolean;
 		dry?: boolean;
+		overloaded?: boolean;
+		underConstruction?: boolean;
+		flooded?: boolean;
+		maintenanceRequired?: boolean;
 	};
 	turbine: DiagramComponentState & { rpm?: string; torque?: number };
 	turbineInstalled?: boolean;
@@ -169,6 +173,10 @@ export const applySteamGeneratorDiagramState: Action<HTMLDivElement, SteamGenera
 		toggleClass(pump, 'is-destroyed', pumpDestroyed);
 		toggleClass(pump, 'is-uninstalled', pumpUninstalled);
 		toggleClass(pump, 'is-dry', Boolean(nextState.pump.dry));
+		toggleClass(pump, 'is-overloaded', Boolean(nextState.pump.overloaded));
+		toggleClass(pump, 'is-under-construction', Boolean(nextState.pump.underConstruction));
+		toggleClass(pump, 'is-flooded', Boolean(nextState.pump.flooded));
+		toggleClass(pump, 'needs-maintenance', nextState.pump.maintenanceRequired === true);
 		const speedChange =
 			!pumpUninstalled &&
 			nextState.pump.speedPct !== undefined &&

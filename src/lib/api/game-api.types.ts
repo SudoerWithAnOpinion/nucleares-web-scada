@@ -30,6 +30,15 @@ export interface GameVariableSnapshot {
 	values: GameVariableValues;
 	inventory: FacilityInventory;
 	resistorBanks: ResistorBankTelemetry[];
+	coreBays: Record<
+		number,
+		{
+			hatchOpen?: boolean;
+			state?: 'VACIO' | 'EXTERIOR' | 'INTERIOR';
+			fissionable?: number;
+			temperature?: number;
+		}
+	>;
 	error: string | null;
 	updatedAt: number | null;
 }

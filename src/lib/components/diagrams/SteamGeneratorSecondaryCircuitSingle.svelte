@@ -1,6 +1,6 @@
 <script lang="ts">
 	import rawSvg from '#lib/assets/steam-generator-loop.svg?raw';
-	import { parseGameBoolean } from '#lib/api/game-api.ts';
+	import { parseGameBoolean, setPumpOrderedSpeed } from '#lib/api/game-api.ts';
 	import { gameVariables } from '#lib/api/game-api-worker.ts';
 	import {
 		condenserValves,
@@ -39,6 +39,11 @@
 			status?: string;
 			speedPct?: number;
 			stopped?: boolean;
+			overloaded?: boolean;
+			dry?: boolean;
+			underConstruction?: boolean;
+			flooded?: boolean;
+			maintenanceRequired?: boolean;
 		};
 		turbine?: ComponentState & { rpm?: string };
 		headerFlowText?: string;
@@ -130,6 +135,9 @@
 		const status = Number(rawValue);
 		return rawValue === undefined || !Number.isFinite(status) ? undefined : status === 1 || status === 2;
 	});
+	let panelPump = $derived(
+		$condenserValves.pumps[`BC_${apiIndex}_GENERADOR_CIRCULACION`] ?? {}
+	);
 	let steamGeneratorPressure = $derived.by(() => {
 		const rawValue = $gameVariables.values[pressureVariable];
 		if (rawValue === undefined) return undefined;
@@ -170,7 +178,12 @@
 		uninstalled: pumpStatus === undefined ? pump.uninstalled : pumpStatus === 4,
 		speedPct: pumpSpeed,
 		orderedSpeedPct: pumpOrderedSpeed,
-		dry: pumpDry,
+		dry: panelPump.dry ?? pumpDry ?? pump.dry,
+		overloaded: panelPump.overloaded ?? pump.overloaded,
+		destroyed: panelPump.destroyed ?? pump.destroyed,
+		underConstruction: panelPump.underConstruction ?? pump.underConstruction,
+		flooded: panelPump.flooded ?? pump.flooded,
+		maintenanceRequired: panelPump.maintenanceRequired ?? pump.maintenanceRequired,
 		status:
 			pumpStatus === 4
 				? 'NOT INSTALLED'
@@ -274,6 +287,10 @@
 	};
 
 	let valveMenu = $state<ValveMenu | null>(null);
+	let pumpMenu = $state<{ x: number; y: number } | null>(null);
+	let pumpMenuSpeed = $state(0);
+	let pumpOperationPending = $state(false);
+	let pumpOperationError = $state('');
 	let valveOperationPending = $state(false);
 	let valveOperationError = $state('');
 	let activeValveOperation = $derived.by(() => {
@@ -325,12 +342,26 @@
 		const target = event.target;
 		if (!(target instanceof Element)) return;
 
+		if (target.closest('#node-pump')) {
+			event.preventDefault();
+			if (apiPump.destroyed) return;
+			valveMenu = null;
+			pumpOperationError = '';
+			pumpMenuSpeed = pumpOrderedSpeed ?? 0;
+			pumpMenu = {
+				x: Math.max(8, Math.min(event.clientX, window.innerWidth - 328)),
+				y: Math.max(8, Math.min(event.clientY, window.innerHeight - 230))
+			};
+			return;
+		}
+
 		const valveElement = target.closest(
 			'#valve-feed, #valve-exhaust, #valve-vent, #valve-admission'
 		);
 		if (!valveElement) return;
 
 		event.preventDefault();
+		pumpMenu = null;
 		valveOperationError = '';
 		valveMenu = {
 			valve:
@@ -362,6 +393,24 @@
 		}
 	}
 
+	async function operatePump(speed: number) {
+		if (!pumpMenu || pumpOperationPending) return;
+		if (apiPump.destroyed) {
+			pumpOperationError = 'This pump is destroyed.';
+			return;
+		}
+		pumpMenuSpeed = speed;
+		pumpOperationPending = true;
+		pumpOperationError = '';
+		try {
+			await setPumpOrderedSpeed(pumpOrderedSpeedVariable, speed);
+		} catch (error) {
+			pumpOperationError = error instanceof Error ? error.message : 'Pump speed request failed.';
+		} finally {
+			pumpOperationPending = false;
+		}
+	}
+
 	function handleWindowClick(event: MouseEvent) {
 		if (
 			valveMenu &&
@@ -370,10 +419,25 @@
 		) {
 			valveMenu = null;
 		}
+		if (
+			pumpMenu &&
+			event.target instanceof Element &&
+			!event.target.closest('.pump-context-menu')
+		) {
+			pumpMenu = null;
+		}
 	}
 </script>
 
-<svelte:window onclick={handleWindowClick} onkeydown={(event) => event.key === 'Escape' && (valveMenu = null)} />
+<svelte:window
+	onclick={handleWindowClick}
+	onkeydown={(event) => {
+		if (event.key === 'Escape') {
+			valveMenu = null;
+			pumpMenu = null;
+		}
+	}}
+/>
 
 <div
 	class="schematic-wrapper"
@@ -439,6 +503,50 @@
 	</div>
 {/if}
 
+{#if pumpMenu}
+	<div
+		class="valve-context-menu pump-context-menu"
+		role="menu"
+		aria-label={`Pump ${loop}2 speed control`}
+		style:left={`${pumpMenu.x}px`}
+		style:top={`${pumpMenu.y}px`}
+	>
+		<div class="valve-menu-name">
+			<span>Pump {loop}2</span>
+			<span>{pumpMenuSpeed}%</span>
+		</div>
+		<div class="valve-menu-divider"></div>
+		<label class="pump-speed-slider">
+			<span>Requested speed</span>
+			<input
+				type="range"
+				min="0"
+				max="100"
+				step="1"
+				disabled={pumpOperationPending || apiPump.destroyed}
+				bind:value={pumpMenuSpeed}
+				onchange={() => operatePump(pumpMenuSpeed)}
+			/>
+		</label>
+		<div class="pump-speed-presets">
+			{#each [{ label: 'STOP', speed: 0 }, { label: 'SLOW', speed: 25 }, { label: 'MEDIUM', speed: 50 }, { label: 'FAST', speed: 100 }] as preset}
+				<button
+					type="button"
+					role="menuitem"
+					disabled={pumpOperationPending || apiPump.destroyed}
+					onclick={() => operatePump(preset.speed)}
+				>
+					<span>{preset.label}</span>
+					<span>{preset.speed}%</span>
+				</button>
+			{/each}
+		</div>
+		{#if pumpOperationError}
+			<p class="valve-menu-error" role="alert">{pumpOperationError}</p>
+		{/if}
+	</div>
+{/if}
+
 <style>
 	.schematic-wrapper {
 		width: 100%;
@@ -457,6 +565,7 @@
 	}
 
 	.schematic-wrapper :global(#valve-feed),
+	.schematic-wrapper :global(#node-pump),
 	.schematic-wrapper :global(#valve-exhaust),
 	.schematic-wrapper :global(#valve-vent),
 	.schematic-wrapper :global(#valve-admission) {
@@ -488,6 +597,65 @@
 
 	.valve-menu-name span:last-child {
 		color: #94a3b8;
+	}
+
+	.pump-context-menu {
+		width: 320px;
+		max-width: calc(100vw - 16px);
+	}
+
+	.pump-speed-slider {
+		display: grid;
+		gap: 7px;
+		padding: 2px 6px 9px;
+		color: #94a3b8;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.pump-speed-slider input {
+		width: 100%;
+		height: 6px;
+		margin: 6px 0;
+		border-radius: 0;
+		background: #475569;
+		appearance: none;
+		accent-color: #facc15;
+	}
+
+	.pump-speed-slider input::-webkit-slider-thumb {
+		width: 14px;
+		height: 14px;
+		border: 0;
+		border-radius: 0;
+		background: #facc15;
+		appearance: none;
+		cursor: ew-resize;
+	}
+
+	.pump-speed-slider input::-moz-range-thumb {
+		width: 14px;
+		height: 14px;
+		border: 0;
+		border-radius: 0;
+		background: #facc15;
+		cursor: ew-resize;
+	}
+
+	.pump-speed-presets {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 2px;
+	}
+
+	.pump-speed-presets button {
+		flex-direction: column;
+		gap: 1px;
+		justify-content: space-between;
+		padding: 6px 4px;
+		text-align: center;
 	}
 
 	.valve-menu-divider {

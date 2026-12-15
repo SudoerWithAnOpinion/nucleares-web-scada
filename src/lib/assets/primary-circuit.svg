@@ -139,6 +139,7 @@
     .pump.is-destroyed .pump-housing {
       fill: #4a171d;
       stroke: #f26b6b;
+      stroke-dasharray: 3 3;
     }
     .pump.is-destroyed .pump-impeller {
       fill: #c45b66;
@@ -150,7 +151,41 @@
       stroke: #9aa5b4;
     }
     .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
-      fill: #f97316;
+      fill: #c77d3a;
+    }
+    .pump.is-flooded:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
+      fill: #082f49;
+    }
+    .pump.is-flooded:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+      fill: #7dd3fc;
+      animation: impeller-spin 1.1s linear infinite, pump-overload-alert 500ms ease-in-out infinite;
+    }
+    .pump.is-under-construction:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
+      fill: #1e293b;
+      stroke: #94a3b8;
+      stroke-dasharray: 4 4;
+      animation: pump-construction-spin 1.5s linear infinite;
+      transform-origin: center;
+    }
+    .pump.is-under-construction:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 1.5;
+      stroke-dasharray: 2 3;
+      animation: none;
+    }
+    .pump.is-under-construction .pump-flow-indicators {
+      opacity: 0 !important;
+    }
+    .maintenance-badge {
+      display: none;
+      pointer-events: none;
+    }
+    .pump.needs-maintenance .maintenance-badge {
+      display: block;
+    }
+    @keyframes pump-construction-spin {
+      to { stroke-dashoffset: -16; }
     }
     .pump.is-overloaded:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
       fill: #facc15;
@@ -314,6 +349,14 @@
       <use href="#curved-chevron-shape" transform="translate(13 0) rotate(180) scale(.5 1.3)" />
       <use href="#curved-chevron-shape" transform="translate(17 0) rotate(180) scale(.5 1.3)" />
     </g>
+    <symbol id="maintenance-badge" viewBox="43 16 222 177">
+      <path fill="#f97316" fill-rule="evenodd" d="M85 56H218V116H202V72H101V124H122L148 156H164V172H131L105 140H85Z M112 24H190V40H160V56H142V40H112Z M51 56H67V140H51Z M124 85H180V101H124Z M235 68H251V112H235Z"/>
+      <g transform="translate(212 140)">
+        <circle r="45" fill="#f97316"/>
+        <rect x="-5.5" y="-23" width="11" height="38" fill="#0d1117"/>
+        <rect x="-5.5" y="21" width="11" height="10" fill="#0d1117"/>
+      </g>
+    </symbol>
   </defs>
 
   <rect y="45" width="1000" height="410" fill="#0d1117" />
@@ -487,6 +530,7 @@
       <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-3" transform="translate(13.2, 10.8) rotate(129)" />
     </g>
     <circle class="uninstalled-outline" r="21" />
+    <use href="#maintenance-badge" class="maintenance-badge" x="18" y="-30" width="19" height="19" />
   </g>
 
   <g id="node-pump-b1" class="component pump is-uninstalled is-stopped" transform="translate(644, 188)">
@@ -508,6 +552,7 @@
       <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-3" transform="translate(13.2, 10.8) rotate(129)" />
     </g>
     <circle class="uninstalled-outline" r="21" />
+    <use href="#maintenance-badge" class="maintenance-badge" x="18" y="-30" width="19" height="19" />
   </g>
 
   <g id="node-pump-c1" class="component pump is-uninstalled" transform="translate(325, 394)">
@@ -529,6 +574,7 @@
       <use href="#curved-chevron-shape" class="pump-chevron pump-chevron-3" transform="translate(13.2, 10.8) rotate(129)" />
     </g>
     <circle class="uninstalled-outline" r="21" />
+    <use href="#maintenance-badge" class="maintenance-badge" x="18" y="-30" width="19" height="19" />
   </g>
 
   <g id="node-charging-pump" class="component pump is-uninstalled is-stopped" transform="translate(607, 394)">
@@ -540,6 +586,7 @@
       <polygon points="0,0 -8,-13 3,-14" transform="rotate(240)" />
     </g>
     <circle class="uninstalled-outline" r="21" />
+    <use href="#maintenance-badge" class="maintenance-badge" x="18" y="-30" width="19" height="19" />
   </g>
 
   <g id="valves-group">

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="Cooling Pumps and Circulation Pumps Control Panel">
+  <defs>
+    <style>
+      .section-header {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 27px;
+        font-weight: 500;
+        letter-spacing: 0.4px;
+        fill: #c8c5be;
+        text-anchor: middle;
+      }
+      .pump-active-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 31px;
+        font-weight: 400;
+        fill: #67b92e;
+        text-anchor: middle;
+      }
+      .pump-selected-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 31px;
+        font-weight: 400;
+        fill: #3d4447;
+        text-anchor: middle;
+      }
+      .pump-idle-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 31px;
+        font-weight: 400;
+        fill: #0d1117;
+        text-anchor: middle;
+      }
+      .state-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        fill: #0d1117;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+
+  
+  <rect width="920" height="430" fill="#0d1117" />
+
+  
+  <text x="176" y="54" class="section-header">COOLING</text>
+  <text x="176" y="88" class="section-header">PUMPS</text>
+
+  <text x="588" y="76" class="section-header">CIRCULATION PUMPS</text>
+
+  
+  <g transform="translate(76, 128)">
+    
+    <rect x="0" y="0" width="196" height="76" fill="#e2f7c8" />
+    <text x="98" y="49" class="pump-active-text">PUMP 1</text>
+
+    
+    <rect x="0" y="82" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="111" class="state-text">DRY</text>
+
+    <rect x="0" y="134" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="163" class="state-text">OVERLOAD</text>
+
+    <rect x="0" y="186" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="215" class="state-text">MAINTENANCE</text>
+  </g>
+
+  
+  <g transform="translate(280, 128)">
+    <rect x="0" y="0" width="196" height="76" fill="#e5e4df" />
+    <text x="98" y="49" class="pump-selected-text">PUMP 1</text>
+
+    
+    <rect x="0" y="82" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="111" class="state-text">DRY</text>
+
+    <rect x="0" y="134" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="163" class="state-text">OVERLOAD</text>
+
+    <rect x="0" y="186" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="215" class="state-text">MAINTENANCE</text>
+  </g>
+
+  
+  <g transform="translate(484, 128)">
+    <rect x="0" y="0" width="196" height="76" fill="#63615f" />
+    <text x="98" y="49" class="pump-idle-text">PUMP 2</text>
+
+    
+    <rect x="0" y="82" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="111" class="state-text">DRY</text>
+
+    <rect x="0" y="134" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="163" class="state-text">OVERLOAD</text>
+
+    <rect x="0" y="186" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="215" class="state-text">MAINTENANCE</text>
+  </g>
+
+  
+  <g transform="translate(688, 128)">
+    
+    <rect x="0" y="0" width="196" height="76" fill="#e2f7c8" />
+    <text x="98" y="49" class="pump-active-text">PUMP 3</text>
+
+    
+    <rect x="0" y="82" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="111" class="state-text">DRY</text>
+
+    <rect x="0" y="134" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="163" class="state-text">OVERLOAD</text>
+
+    <rect x="0" y="186" width="196" height="46" fill="#6b6967" />
+    <text x="98" y="215" class="state-text">MAINTENANCE</text>
+  </g>
+</svg>

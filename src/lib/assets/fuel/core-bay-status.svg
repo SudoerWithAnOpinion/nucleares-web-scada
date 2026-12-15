@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" width="560" height="400" role="img" aria-label="Radiation Hatch Status and Control Block">
+  <defs>
+    <style>
+      .hatch-header {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        fill: #c8c5be;
+        text-anchor: middle;
+      }
+      .trefoil-num {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 56px;
+        font-weight: 700;
+        fill: #d4d2cc;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        alignment-baseline: central;
+      }
+      .state-label {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        fill: #d4d2cc;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        alignment-baseline: central;
+      }
+      .fissionable-label {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        fill: #d4d2cc;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        alignment-baseline: central;
+      }
+      .fissionable-label .leading-zero {
+        fill: #64748b;
+      }
+      [data-hatch-open],
+      [data-hatch-shut] {
+        opacity: 1;
+      }
+      [data-hatch-open] rect,
+      [data-hatch-shut] rect {
+        fill: #525356;
+      }
+      [data-hatch-open].is-active rect {
+        fill: #a80707;
+      }
+      [data-hatch-shut].is-active rect {
+        fill: #189e0c;
+      }
+      [data-safe] rect {
+        fill: #a80707;
+      }
+      [data-safe].is-active rect {
+        fill: #189e0c;
+      }
+      [data-fissionable-progress] {
+        fill: none;
+        stroke: #38bdf8;
+        stroke-width: 8;
+        stroke-linecap: butt;
+        transition: stroke-dashoffset 250ms ease;
+      }
+      [data-fuel-symbol] {
+        --trefoil-fill: #64748b;
+        transition: fill 150ms ease, opacity 150ms ease;
+      }
+      [data-fuel-symbol].is-empty {
+        opacity: 0;
+      }
+      [data-fuel-symbol].is-exterior {
+        --trefoil-fill: #a80707;
+      }
+      [data-fuel-symbol].is-interior {
+        --trefoil-fill: #facc15;
+      }
+      [data-fuel-symbol].is-unknown {
+        --trefoil-fill: #64748b;
+      }
+      [data-fuel-trefoil] {
+        fill: var(--trefoil-fill);
+      }
+    </style>
+  </defs>
+
+  
+  <rect width="560" height="400" fill="#0d1117" />
+
+  
+  <polygon points="154,18 242,18 242,58 198,92 154,58" fill="none" stroke="#d4d2cc" stroke-width="4" stroke-linejoin="miter" />
+  <text x="198" y="46" class="fissionable-label" data-fissionable-label>---.--</text>
+
+  
+  <g transform="translate(198, 242)">
+    
+    <circle cx="0" cy="0" r="144" fill="none" stroke="#3d4447" stroke-width="8" />
+    <circle cx="0" cy="0" r="144" data-fissionable-progress transform="scale(-1 1) rotate(-90)" />
+
+    
+    <g data-fuel-symbol>
+      <circle cx="0" cy="0" r="136" fill="#1e293b" />
+
+    
+      <g data-fuel-trefoil transform="rotate(180)">
+      
+        <path d="M -62 -107.38 A 124 124 0 0 1 62 -107.38 L 23.5 -40.7 A 47 47 0 0 0 -23.5 -40.7 Z" />
+
+      
+        <path d="M -62 107.38 A 124 124 0 0 1 -124 0 L -47 0 A 47 47 0 0 0 -23.5 40.7 Z" />
+
+      
+        <path d="M 124 0 A 124 124 0 0 1 62 107.38 L 23.5 40.7 A 47 47 0 0 0 47 0 Z" />
+      </g>
+
+    
+      <circle cx="0" cy="0" r="36" fill="#0d1117" />
+    </g>
+    <text x="0" y="0" class="trefoil-num" data-bay-number>1</text>
+  </g>
+
+  
+  <g transform="translate(364, 118)">
+    <text x="82" y="0" class="hatch-header">HATCH</text>
+
+    
+    <g transform="translate(0, 24)" data-safe>
+      <rect x="0" y="0" width="164" height="72" rx="4" />
+      <text x="82" y="37" class="state-label">SAFE</text>
+    </g>
+
+    
+    <g transform="translate(0, 102)" data-hatch-open>
+      <rect x="0" y="0" width="164" height="72" rx="4" />
+      <text x="82" y="37" class="state-label">OPEN</text>
+    </g>
+
+    
+    <g transform="translate(0, 180)" data-hatch-shut>
+      <rect x="0" y="0" width="164" height="72" rx="4" />
+      <text x="82" y="37" class="state-label">SHUT</text>
+    </g>
+  </g>
+</svg>

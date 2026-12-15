@@ -1,0 +1,332 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 84 1200 676" width="1200" height="676" role="img" aria-label="Steam Jet Ejector SCADA Schematic Diagram" font-family="'Chakra Petch', sans-serif">
+  <defs>
+    <g id="valve-v">
+      <polygon points="-13,-18 13,-18 0,0" />
+      <polygon points="-13,18 13,18 0,0" />
+    </g>
+    <g id="valve-h">
+      <polygon points="-18,-13 -18,13 0,0" />
+      <polygon points="18,-13 18,13 0,0" />
+    </g>
+    <path id="valve-motion-chevron" d="M-3.4,-4.4 A21.8,21.8 0 0 1 1.6,-4.4 L6.8,0 L1.6,4.4 A21.8,21.8 0 0 1 -3.4,4.4 L1.2,0 Z" />
+
+    <style>
+      .title {
+        font-size: 26px;
+        font-weight: 500;
+        fill: #d4d2cc;
+      }
+      .status-header {
+        font-size: 16px;
+        fill: #b8b6b0;
+        text-anchor: end;
+      }
+      .label {
+        font-size: 15px;
+        fill: #c6c4be;
+      }
+      .val {
+        font-size: 15px;
+        fill: #d4d2cc;
+      }
+      .box-title {
+        font-size: 14px;
+        fill: #c6c4be;
+        text-anchor: middle;
+      }
+      .box-val {
+        font-size: 17px;
+        fill: #d4d2cc;
+        text-anchor: middle;
+      }
+      .ann-text {
+        font-size: 10.5px;
+        font-weight: 700;
+        fill: #0d1117;
+        text-anchor: middle;
+      }
+      .pipe {
+        fill: none;
+        stroke: #d8dee6;
+        stroke-width: 3.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tile-active {
+        fill: #e6ecf5;
+      }
+      .tile-inactive {
+        fill: #64748b;
+      }
+      .tile-dashed {
+        fill: none;
+        stroke: #7e8488;
+        stroke-width: 2;
+        stroke-dasharray: 6 5;
+      }
+      .valve .valve-body {
+        fill: var(--valve-fill, #64748b);
+        transition: fill 150ms ease;
+      }
+      .valve.is-open .valve-body {
+        fill: var(--valve-fill, #43b572);
+      }
+      .valve-motion {
+        display: none;
+      }
+      .valve.is-opening .valve-opening,
+      .valve.is-closing .valve-closing {
+        display: block;
+      }
+      .valve-opening { fill: #38bdf8; }
+      .valve-closing { fill: #f59e0b; }
+      .valve-motion use {
+        animation: valve-motion-flash 1.08s ease-in-out infinite;
+        opacity: .25;
+      }
+      .valve-opening use:nth-child(1),
+      .valve-opening use:nth-child(4) { animation-delay: -270ms; }
+      .valve-opening use:nth-child(2),
+      .valve-opening use:nth-child(5) { animation-delay: 0ms; }
+      .valve-opening use:nth-child(3),
+      .valve-opening use:nth-child(6) { animation-delay: 270ms; }
+      .valve-closing use:nth-child(1),
+      .valve-closing use:nth-child(4) { animation-delay: 270ms; }
+      .valve-closing use:nth-child(2),
+      .valve-closing use:nth-child(5) { animation-delay: 0ms; }
+      .valve-closing use:nth-child(3),
+      .valve-closing use:nth-child(6) { animation-delay: -270ms; }
+      @keyframes valve-motion-flash {
+        0%, 65%, 100% { opacity: .25; }
+        25%, 35% { opacity: 1; }
+      }
+      .component-icon { opacity: 1; }
+      .is-uninstalled .component-icon { opacity: .28; }
+      .is-uninstalled .tile-active { fill: transparent; }
+      .is-destroyed .tile-active { fill: #5c1d24; }
+      .leading-zero { fill: #64748b; opacity: .45; }
+      .is-advisory { fill: #94a3b8; }
+      .bypass-indicator {
+        fill: #facc15;
+        opacity: 0;
+      }
+      .bypass-indicator.is-active { opacity: 1; }
+      .valve-annunciator {
+        fill: #64748b;
+      }
+      .valve-annunciator.is-closed { fill: #a42116; }
+      .valve-annunciator.is-open { fill: #4ca930; }
+      @media (prefers-reduced-motion: reduce) {
+        .valve-motion use { animation: none; opacity: 1; }
+      }
+    </style>
+  </defs>
+
+  
+  <rect width="1200" height="760" fill="#0d1117" />
+
+  
+  <g class="pipe">
+    
+    <line x1="210" y1="186" x2="210" y2="218" />
+    <line x1="210" y1="254" x2="210" y2="294" />
+    <line x1="380" y1="186" x2="380" y2="218" />
+    <line x1="380" y1="254" x2="380" y2="294" />
+    <line x1="550" y1="186" x2="550" y2="218" />
+    <line x1="550" y1="254" x2="550" y2="294" />
+    <line x1="210" y1="294" x2="862" y2="294" />
+    <polyline points="898,294 1030,294 1030,330" />
+
+    
+    <line x1="212" y1="366" x2="342" y2="366" />
+    <line x1="378" y1="366" x2="976" y2="366" />
+
+    
+    <line x1="212" y1="414" x2="608" y2="414" />
+    <line x1="644" y1="414" x2="770" y2="414" />
+    <line x1="890" y1="414" x2="976" y2="414" />
+
+    
+    <line x1="875" y1="454" x2="875" y2="468" />
+    <line x1="875" y1="504" x2="875" y2="514" />
+
+    
+    <polyline points="145,456 145,526 520,526" />
+    <polyline points="652,526 726,526" />
+    <polyline points="762,526 836,526 836,454" />
+
+    
+    <line x1="210" y1="600" x2="210" y2="574" />
+    <line x1="380" y1="600" x2="380" y2="574" />
+    <line x1="550" y1="600" x2="550" y2="574" />
+    <polyline points="210,574 1030,574 1030,530" />
+    <line x1="1030" y1="494" x2="1030" y2="450" />
+  </g>
+
+  
+  <g fill="#d4d2cc">
+    <circle cx="380" cy="294" r="5" />
+    <circle cx="550" cy="294" r="5" />
+    <circle cx="380" cy="574" r="5" />
+    <circle cx="550" cy="574" r="5" />
+  </g>
+
+  
+
+  
+  <text x="210" y="108" class="label" text-anchor="middle">SG A</text>
+  <g id="node-sg-a">
+    <rect x="172" y="118" width="76" height="76" rx="10" class="tile-dashed" />
+    <rect x="178" y="124" width="64" height="64" rx="10" class="tile-active" />
+    <image id="icon-sg-a" class="component-icon" x="178" y="124" width="64" height="64" />
+  </g>
+
+  
+  <text x="380" y="108" class="label" text-anchor="middle">SG B</text>
+  <g id="node-sg-b">
+    <rect x="342" y="118" width="76" height="76" rx="10" class="tile-dashed" />
+    <rect x="348" y="124" width="64" height="64" rx="10" class="tile-active" />
+    <image id="icon-sg-b" class="component-icon" x="348" y="124" width="64" height="64" />
+  </g>
+
+  
+  <text x="550" y="108" class="label" text-anchor="middle">SG C</text>
+  <g id="node-sg-c">
+    <rect x="512" y="118" width="76" height="76" rx="10" class="tile-dashed" />
+    <rect x="518" y="124" width="64" height="64" rx="10" class="tile-active" />
+    <image id="icon-sg-c" class="component-icon" x="518" y="124" width="64" height="64" />
+  </g>
+
+  
+  <text x="150" y="314" class="label" text-anchor="middle">Condenser</text>
+  <g id="node-condenser">
+    <image id="icon-condenser" class="component-icon" x="88" y="329" width="124" height="124" />
+  </g>
+
+  
+  <g id="node-ejector">
+    <image id="icon-ejector" class="component-icon" x="970" y="329" width="124" height="124" />
+  </g>
+  <text x="1102" y="382" class="label" text-anchor="start">Ejector</text>
+  <text id="label-ejector-val" x="1102" y="410" class="val" text-anchor="start">UNK%</text>
+
+  
+  <g id="node-turbine-a">
+    <rect x="172" y="594" width="76" height="76" rx="10" class="tile-dashed" />
+    <rect x="178" y="600" width="64" height="64" rx="10" class="tile-active" />
+    <image id="icon-turbine-a" class="component-icon" x="178" y="600" width="64" height="64" />
+  </g>
+  <text x="210" y="692" class="label" text-anchor="middle">Turbine A</text>
+
+  
+  <g id="node-turbine-b">
+    <rect x="342" y="594" width="76" height="76" rx="10" class="tile-dashed" />
+    <rect x="348" y="600" width="64" height="64" rx="10" class="tile-active" />
+    <image id="icon-turbine-b" class="component-icon" x="348" y="600" width="64" height="64" />
+  </g>
+  <text x="380" y="692" class="label" text-anchor="middle">Turbine B</text>
+
+  
+  <g id="node-turbine-c">
+    <rect x="512" y="594" width="76" height="76" rx="10" class="tile-dashed" />
+    <rect x="518" y="600" width="64" height="64" rx="10" class="tile-active" />
+    <image id="icon-turbine-c" class="component-icon" x="518" y="600" width="64" height="64" />
+  </g>
+  <text x="550" y="692" class="label" text-anchor="middle">Turbine C</text>
+
+  
+
+  
+  <rect x="770" y="386" width="120" height="68" rx="10" fill="#1c2128" stroke="#9aa5b4" stroke-width="2" />
+  <text x="830" y="412" class="box-title">Retention tank</text>
+  <text id="label-retention-tank-val" x="830" y="438" class="box-val">UNK%</text>
+
+  
+  <rect x="520" y="494" width="132" height="64" rx="10" fill="#1c2128" stroke="#9aa5b4" stroke-width="2" />
+  <text x="586" y="519" class="box-title">Vacuum pump</text>
+  <text x="586" y="544" class="box-val">OFF</text>
+
+  
+
+  
+  <g id="valve-bypass-a" class="component valve" transform="translate(210, 236)">
+    <use href="#valve-v" class="valve-body" />
+    <g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(0,-13) rotate(-90)" /></g>
+    <g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(0,13) rotate(90)" /></g>
+  </g>
+  <text x="190" y="228" class="label" text-anchor="end">Bypass</text>
+  <text id="label-bypass-a-val" x="190" y="251" class="val" text-anchor="end">UNK%</text>
+
+  
+  <g id="valve-bypass-b" class="component valve" transform="translate(380, 236)"><use href="#valve-v" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(0,-13) rotate(-90)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(0,13) rotate(90)" /></g></g>
+  <text x="360" y="228" class="label" text-anchor="end">Bypass</text>
+  <text id="label-bypass-b-val" x="360" y="251" class="val" text-anchor="end">UNK%</text>
+
+  
+  <g id="valve-bypass-c" class="component valve" transform="translate(550, 236)"><use href="#valve-v" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(0,-13) rotate(-90)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(0,13) rotate(90)" /></g></g>
+  <text x="530" y="228" class="label" text-anchor="end">Bypass</text>
+  <text id="label-bypass-c-val" x="530" y="251" class="val" text-anchor="end">UNK%</text>
+
+  
+  <g id="valve-startup-steam" class="component valve" transform="translate(880, 294)"><use href="#valve-h" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(13,0)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(-13,0) rotate(180)" /></g></g>
+  <text x="880" y="272" class="label" text-anchor="middle">Startup steam</text>
+  <text id="label-startup-steam-val" x="880" y="328" class="val" text-anchor="middle">UNK%</text>
+
+  
+  <g id="valve-condenser-suction" class="component valve" transform="translate(360, 366)"><use href="#valve-h" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(-13,0) rotate(180)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(13,0)" /></g></g>
+  <text x="360" y="344" class="label" text-anchor="middle">Suction</text>
+  <text id="label-condenser-suction-val" x="360" y="398" class="val" text-anchor="middle">UNK%</text>
+
+  
+  <g id="valve-return" class="component valve" transform="translate(626, 414)"><use href="#valve-h" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(-13,0) rotate(180)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(13,0)" /></g></g>
+  <text id="label-return-val" x="626" y="392" class="val" text-anchor="middle">UNK%</text>
+  <text x="626" y="446" class="label" text-anchor="middle">Return</text>
+
+  
+  <g id="valve-vent" class="component valve" transform="translate(875, 486)"><use href="#valve-v" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(0,13) rotate(90)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(0,-13) rotate(-90)" /></g></g>
+  <text x="896" y="484" class="label" text-anchor="start">Vent</text>
+  <text id="label-vent-val" x="896" y="505" class="val" text-anchor="start">UNK%</text>
+
+  
+  <g id="valve-pump-suction" class="component valve" transform="translate(744, 526)"><use href="#valve-h" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(-13,0) rotate(180)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(13,0)" /></g></g>
+  <text x="744" y="504" class="label" text-anchor="middle">Suction</text>
+  <text id="label-pump-suction-val" x="744" y="558" class="val" text-anchor="middle">UNK%</text>
+
+  
+  <g id="valve-operating-steam" class="component valve" transform="translate(1030, 512)"><use href="#valve-v" class="valve-body" /><g class="valve-motion valve-opening"><use href="#valve-motion-chevron" transform="translate(0,-13) rotate(-90)" /></g><g class="valve-motion valve-closing"><use href="#valve-motion-chevron" transform="translate(0,13) rotate(90)" /></g></g>
+  <text id="label-operating-steam-val" x="1010" y="517" class="val" text-anchor="end">UNK%</text>
+  <text x="1050" y="517" class="label" text-anchor="start">Operating steam</text>
+
+  
+  <g transform="translate(894, 616)">
+    
+    <rect id="annunciator-pump-suction" class="valve-annunciator" x="0" y="0" width="124" height="32" />
+    <text x="62" y="14" class="ann-text">SUCTION INTAKE</text>
+    <text x="62" y="26" class="ann-text">VALVE</text>
+
+    
+    <rect id="annunciator-startup-steam" class="valve-annunciator" x="130" y="0" width="124" height="32" />
+    <text x="192" y="14" class="ann-text">STARTUP MOTIVE</text>
+    <text x="192" y="26" class="ann-text">STEAM INLET</text>
+
+    
+    <rect id="annunciator-vent" class="valve-annunciator" x="0" y="36" width="124" height="32" />
+    <text x="62" y="50" class="ann-text">RETENTION TANK</text>
+    <text x="62" y="62" class="ann-text">VENT</text>
+
+    
+    <rect id="annunciator-operating-steam" class="valve-annunciator" x="130" y="36" width="124" height="32" />
+    <text x="192" y="50" class="ann-text">OPERATIONAL MOTIVE</text>
+    <text x="192" y="62" class="ann-text">STEAM INLET</text>
+
+    
+    <rect id="annunciator-return" class="valve-annunciator" x="0" y="72" width="124" height="32" />
+    <text x="62" y="86" class="ann-text">CONDENSATE RETURN</text>
+    <text x="62" y="98" class="ann-text">VALVE</text>
+
+    
+    <rect id="annunciator-condenser-suction" class="valve-annunciator" x="130" y="72" width="124" height="32" />
+    <text x="192" y="86" class="ann-text">CONDENSER SUCTION</text>
+    <text x="192" y="98" class="ann-text">VALVE</text>
+  </g>
+</svg>

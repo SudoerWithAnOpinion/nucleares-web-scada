@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" width="640" height="540" role="img" aria-label="Extraction Flow, Evaporation, and Condensate Flow Rate Vertical Bargraph Indicator">
+  <defs>
+    <style>
+      .axis-label {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 24px;
+        font-weight: 500;
+        letter-spacing: 0.6px;
+        fill: #c8c5be;
+      }
+      .scale-num {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        fill: #e5e4df;
+        text-anchor: end;
+      }
+    </style>
+  </defs>
+
+  
+  <rect width="640" height="540" fill="#0d1117" />
+
+  
+  <text x="320" y="62" class="axis-label" text-anchor="middle">EVAPORATION</text>
+
+  
+  <text x="92" y="306" class="axis-label" text-anchor="middle" transform="rotate(-90 92 306)">EXTRACTION FLOW</text>
+
+  <text x="548" y="306" class="axis-label" text-anchor="middle" transform="rotate(90 548 306)">CONDENSATE FLOW RATE</text>
+
+  
+  <rect x="116" y="104" width="408" height="400" rx="16" fill="#6b6967" />
+  <rect x="134" y="122" width="372" height="364" rx="10" fill="#474a4d" />
+
+  
+  <circle cx="148" cy="136" r="6" fill="#3d4447" />
+  <circle cx="492" cy="136" r="6" fill="#3d4447" />
+  <circle cx="492" cy="472" r="6" fill="#3d4447" />
+  <g transform="translate(148, 472)">
+    <circle cx="0" cy="0" r="7" fill="#d4d2cc" />
+    <line x1="-3" y1="-2" x2="3" y2="2" stroke="#3d4447" stroke-width="2" />
+  </g>
+
+  
+  <rect x="176" y="148" width="16" height="312" rx="4" fill="#3d4447" />
+  <rect x="282" y="148" width="16" height="312" rx="4" fill="#3d4447" />
+  <rect x="388" y="148" width="16" height="312" rx="4" fill="#3d4447" />
+
+  
+  <g transform="translate(192, 150)">
+    <rect x="0" y="0" width="76" height="308" fill="#a80707" />
+
+    
+    <g stroke="#3d4447" stroke-width="2" stroke-linecap="square">
+      <line x1="0" y1="44" x2="76" y2="44" />
+      <line x1="0" y1="96" x2="76" y2="96" />
+      <line x1="0" y1="148" x2="76" y2="148" />
+      <line x1="0" y1="200" x2="76" y2="200" />
+      <line x1="0" y1="252" x2="76" y2="252" />
+    </g>
+
+    
+    <g stroke="#3d4447" stroke-width="2" stroke-linecap="square">
+      <line x1="0" y1="22" x2="34" y2="22" />
+      <line x1="0" y1="70" x2="34" y2="70" />
+      <line x1="0" y1="122" x2="34" y2="122" />
+      <line x1="0" y1="174" x2="34" y2="174" />
+      <line x1="0" y1="226" x2="34" y2="226" />
+      <line x1="0" y1="280" x2="34" y2="280" />
+    </g>
+
+    <text x="68" y="27" class="scale-num">300</text>
+    <text x="68" y="75" class="scale-num">240</text>
+    <text x="68" y="127" class="scale-num">180</text>
+    <text x="68" y="179" class="scale-num">120</text>
+    <text x="68" y="231" class="scale-num">60</text>
+    <text x="68" y="285" class="scale-num">0</text>
+
+    
+    <polygon points="-32,232 0,232 24,245 0,258 -32,258" fill="#9a7428" />
+  </g>
+
+  
+  <g transform="translate(298, 150)">
+    <rect x="0" y="0" width="76" height="308" fill="#189e0c" />
+
+    
+    <g stroke="#0d4f07" stroke-width="2" stroke-linecap="square">
+      <line x1="0" y1="44" x2="76" y2="44" />
+      <line x1="0" y1="96" x2="76" y2="96" />
+      <line x1="0" y1="148" x2="76" y2="148" />
+      <line x1="0" y1="200" x2="76" y2="200" />
+      <line x1="0" y1="252" x2="76" y2="252" />
+    </g>
+
+    
+    <g stroke="#0d4f07" stroke-width="2" stroke-linecap="square">
+      <line x1="0" y1="22" x2="34" y2="22" />
+      <line x1="0" y1="70" x2="34" y2="70" />
+      <line x1="0" y1="122" x2="34" y2="122" />
+      <line x1="0" y1="174" x2="34" y2="174" />
+      <line x1="0" y1="226" x2="34" y2="226" />
+      <line x1="0" y1="280" x2="34" y2="280" />
+    </g>
+
+    <text x="68" y="27" class="scale-num">300</text>
+    <text x="68" y="75" class="scale-num">240</text>
+    <text x="68" y="127" class="scale-num">180</text>
+    <text x="68" y="179" class="scale-num">120</text>
+    <text x="68" y="231" class="scale-num">60</text>
+    <text x="68" y="285" class="scale-num">0</text>
+
+    
+    <polygon points="-32,272 0,272 24,285 0,298 -32,298" fill="#9a7428" />
+  </g>
+
+  
+  <g transform="translate(404, 150)">
+    <rect x="0" y="0" width="76" height="308" fill="#a80707" />
+
+    
+    <g stroke="#3d4447" stroke-width="2" stroke-linecap="square">
+      <line x1="0" y1="44" x2="76" y2="44" />
+      <line x1="0" y1="96" x2="76" y2="96" />
+      <line x1="0" y1="148" x2="76" y2="148" />
+      <line x1="0" y1="200" x2="76" y2="200" />
+      <line x1="0" y1="252" x2="76" y2="252" />
+    </g>
+
+    
+    <g stroke="#3d4447" stroke-width="2" stroke-linecap="square">
+      <line x1="0" y1="22" x2="34" y2="22" />
+      <line x1="0" y1="70" x2="34" y2="70" />
+      <line x1="0" y1="122" x2="34" y2="122" />
+      <line x1="0" y1="174" x2="34" y2="174" />
+      <line x1="0" y1="226" x2="34" y2="226" />
+      <line x1="0" y1="280" x2="34" y2="280" />
+    </g>
+
+    <text x="68" y="27" class="scale-num">300</text>
+    <text x="68" y="75" class="scale-num">240</text>
+    <text x="68" y="127" class="scale-num">180</text>
+    <text x="68" y="179" class="scale-num">120</text>
+    <text x="68" y="231" class="scale-num">60</text>
+    <text x="68" y="285" class="scale-num">0</text>
+
+    
+    <polygon points="-32,272 0,272 24,285 0,298 -32,298" fill="#9a7428" />
+  </g>
+
+  
+  <g transform="translate(274, 113)">
+    <circle cx="0" cy="0" r="22" fill="#0d1117" stroke="#3d4447" stroke-width="3" />
+    <path d="M -8 0 L 8 0 M 0 -8 L 0 8" stroke="#d4d2cc" stroke-width="4" stroke-linecap="square" />
+  </g>
+
+  <g transform="translate(380, 113)">
+    <circle cx="0" cy="0" r="22" fill="#0d1117" stroke="#3d4447" stroke-width="3" />
+    <line x1="-8" y1="0" x2="8" y2="0" stroke="#d4d2cc" stroke-width="4" stroke-linecap="square" />
+  </g>
+</svg>

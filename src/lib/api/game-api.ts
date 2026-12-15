@@ -83,3 +83,20 @@ export async function setFeedwaterFreightPumpSwitch(enabled: boolean): Promise<v
 		throw new Error(`Charging pump switch request returned ${response.status}.`);
 	}
 }
+
+export async function setPumpOrderedSpeed(variable: string, speed: number): Promise<void> {
+	if (!Number.isFinite(speed) || speed < 0 || speed > 100) {
+		throw new Error(`Invalid pump speed: ${speed}.`);
+	}
+
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating pumps.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', variable);
+	url.searchParams.set('value', String(Math.round(speed)));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Pump speed request returned ${response.status}.`);
+	}
+}

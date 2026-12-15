@@ -1,6 +1,6 @@
 <script lang="ts">
 	import rawSvg from '#lib/assets/primary-circuit.svg?raw';
-	import { setFeedwaterFreightPumpSwitch } from '#lib/api/game-api.ts';
+	import { setFeedwaterFreightPumpSwitch, setPumpOrderedSpeed } from '#lib/api/game-api.ts';
 	import { gameVariables } from '#lib/api/game-api-worker.ts';
 	import {
 		condenserValves,
@@ -113,6 +113,11 @@
 		const normalizedValue = rawValue?.trim().toLowerCase();
 		return normalizedValue === 'true' || normalizedValue === '1';
 	});
+	const primaryPumpPanelNames = [
+		'BC_0_REFRIGERANTE_CIRCULACION',
+		'BC_1_REFRIGERANTE_CIRCULACION',
+		'BC_2_REFRIGERANTE_CIRCULACION'
+	] as const;
 	const primaryInletValveVariables = {
 		'sg-a-inlet': 'VALVULA_ENTRADA_NUCLEO_01',
 		'sg-b-inlet': 'VALVULA_ENTRADA_NUCLEO_02',
@@ -195,20 +200,62 @@
 			...pumps['pump-a1'],
 			installed: pumpA1Installed ?? pumps['pump-a1']?.installed,
 			speedPct: pumpA1Speed,
-			orderedSpeedPct: pumpA1OrderedSpeed
+			orderedSpeedPct: pumpA1OrderedSpeed,
+			dry:
+				$condenserValves.pumps[primaryPumpPanelNames[0]]?.dry ??
+				pumps['pump-a1']?.dry,
+			overloaded:
+				$condenserValves.pumps[primaryPumpPanelNames[0]]?.overloaded ??
+				pumps['pump-a1']?.overloaded,
+			destroyed:
+				$condenserValves.pumps[primaryPumpPanelNames[0]]?.destroyed ??
+				pumps['pump-a1']?.destroyed,
+			underConstruction:
+				$condenserValves.pumps[primaryPumpPanelNames[0]]?.underConstruction,
+			flooded: $condenserValves.pumps[primaryPumpPanelNames[0]]?.flooded,
+			maintenanceRequired:
+				$condenserValves.pumps[primaryPumpPanelNames[0]]?.maintenanceRequired
 		},
 		'pump-b1': {
 			...pumps['pump-b1'],
 			installed: pumpB1Installed ?? pumps['pump-b1']?.installed,
 			speedPct: pumpB1Speed,
-			orderedSpeedPct: pumpB1OrderedSpeed
+			orderedSpeedPct: pumpB1OrderedSpeed,
+			dry:
+				$condenserValves.pumps[primaryPumpPanelNames[1]]?.dry ??
+				pumps['pump-b1']?.dry,
+			overloaded:
+				$condenserValves.pumps[primaryPumpPanelNames[1]]?.overloaded ??
+				pumps['pump-b1']?.overloaded,
+			destroyed:
+				$condenserValves.pumps[primaryPumpPanelNames[1]]?.destroyed ??
+				pumps['pump-b1']?.destroyed,
+			underConstruction:
+				$condenserValves.pumps[primaryPumpPanelNames[1]]?.underConstruction,
+			flooded: $condenserValves.pumps[primaryPumpPanelNames[1]]?.flooded,
+			maintenanceRequired:
+				$condenserValves.pumps[primaryPumpPanelNames[1]]?.maintenanceRequired
 		},
 		'pump-c1': {
 			...pumps['pump-c1'],
 			installed:
 				pumpC1Capacity === undefined ? pumps['pump-c1']?.installed : pumpC1Capacity > 0,
 			speedPct: pumpC1Speed,
-			orderedSpeedPct: pumpC1OrderedSpeed
+			orderedSpeedPct: pumpC1OrderedSpeed,
+			dry:
+				$condenserValves.pumps[primaryPumpPanelNames[2]]?.dry ??
+				pumps['pump-c1']?.dry,
+			overloaded:
+				$condenserValves.pumps[primaryPumpPanelNames[2]]?.overloaded ??
+				pumps['pump-c1']?.overloaded,
+			destroyed:
+				$condenserValves.pumps[primaryPumpPanelNames[2]]?.destroyed ??
+				pumps['pump-c1']?.destroyed,
+			underConstruction:
+				$condenserValves.pumps[primaryPumpPanelNames[2]]?.underConstruction,
+			flooded: $condenserValves.pumps[primaryPumpPanelNames[2]]?.flooded,
+			maintenanceRequired:
+				$condenserValves.pumps[primaryPumpPanelNames[2]]?.maintenanceRequired
 		},
 		'charging-pump': {
 			...pumps['charging-pump'],
@@ -221,6 +268,14 @@
 			dry:
 				$condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.dry ??
 				pumps['charging-pump']?.dry,
+			destroyed:
+				$condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.destroyed ??
+				pumps['charging-pump']?.destroyed,
+			underConstruction:
+				$condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.underConstruction,
+			flooded: $condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.flooded,
+			maintenanceRequired:
+				$condenserValves.pumps.BC_0_REFRIGERANTE_CARGA?.maintenanceRequired,
 			running: chargingPumpRunning
 		}
 	});
@@ -270,6 +325,16 @@
 			: { operation: 'OFF' as ValveOperation, complete: false }
 	);
 	let chargingPumpMenu = $state<{ x: number; y: number } | null>(null);
+	let variablePumpMenu = $state<{
+		variable: string;
+		name: string;
+		pumpId: string;
+		x: number;
+		y: number;
+	} | null>(null);
+	let variablePumpSpeed = $state(0);
+	let variablePumpOperationPending = $state(false);
+	let variablePumpOperationError = $state('');
 	let chargingPumpOperationPending = $state(false);
 	let chargingPumpOperationError = $state('');
 	let chargingPumpOperation = $derived(
@@ -284,10 +349,34 @@
 	function showValveMenu(event: MouseEvent) {
 		const target = event.target;
 		if (!(target instanceof Element)) return;
+		const variablePump = target.closest('#node-pump-a1, #node-pump-b1, #node-pump-c1');
+		if (variablePump) {
+			event.preventDefault();
+			const index = variablePump.id === 'node-pump-a1' ? 0 : variablePump.id === 'node-pump-b1' ? 1 : 2;
+			const pumpId = variablePump.id.replace(/^node-/, '');
+			if (apiPumps[pumpId]?.destroyed) return;
+			const variable = `COOLANT_CORE_CIRCULATION_PUMP_${index}_ORDERED_SPEED`;
+			const current = pumpValue(index, 'ORDERED_SPEED') ?? 0;
+			valveMenu = null;
+			chargingPumpMenu = null;
+			variablePumpOperationError = '';
+			variablePumpSpeed = current;
+			variablePumpMenu = {
+				variable,
+				name: `Pump ${String.fromCharCode(65 + index)}1`,
+				pumpId: `pump-${String.fromCharCode(97 + index)}1`,
+				x: Math.max(8, Math.min(event.clientX, window.innerWidth - 328)),
+				y: Math.max(8, Math.min(event.clientY, window.innerHeight - 230))
+			};
+			return;
+		}
+
 		const pump = target.closest('#node-charging-pump');
 		if (pump) {
 			event.preventDefault();
+			if (apiPumps['charging-pump']?.destroyed) return;
 			valveMenu = null;
+			variablePumpMenu = null;
 			chargingPumpOperationError = '';
 			chargingPumpMenu = {
 				x: Math.min(event.clientX, window.innerWidth - 190),
@@ -303,6 +392,7 @@
 
 		event.preventDefault();
 		chargingPumpMenu = null;
+		variablePumpMenu = null;
 		valveOperationError = '';
 		valveMenu = {
 			variable:
@@ -349,6 +439,10 @@
 
 	async function operateChargingPump(operation: 'ON' | 'OFF') {
 		if (!chargingPumpMenu || chargingPumpOperationPending) return;
+		if (apiPumps['charging-pump']?.destroyed) {
+			chargingPumpOperationError = 'This pump is destroyed.';
+			return;
+		}
 
 		chargingPumpOperationPending = true;
 		chargingPumpOperationError = '';
@@ -362,6 +456,25 @@
 		}
 	}
 
+	async function operateVariablePump(speed: number) {
+		if (!variablePumpMenu || variablePumpOperationPending) return;
+		if (apiPumps[variablePumpMenu.pumpId]?.destroyed) {
+			variablePumpOperationError = 'This pump is destroyed.';
+			return;
+		}
+		variablePumpSpeed = speed;
+		variablePumpOperationPending = true;
+		variablePumpOperationError = '';
+		try {
+			await setPumpOrderedSpeed(variablePumpMenu.variable, speed);
+		} catch (error) {
+			variablePumpOperationError =
+				error instanceof Error ? error.message : 'Pump speed request failed.';
+		} finally {
+			variablePumpOperationPending = false;
+		}
+	}
+
 	function handleWindowClick(event: MouseEvent) {
 		if (!event.target || !(event.target instanceof Element)) return;
 		if (valveMenu && !event.target.closest('.valve-context-menu')) {
@@ -369,6 +482,9 @@
 		}
 		if (chargingPumpMenu && !event.target.closest('.pump-context-menu')) {
 			chargingPumpMenu = null;
+		}
+		if (variablePumpMenu && !event.target.closest('.pump-context-menu')) {
+			variablePumpMenu = null;
 		}
 	}
 </script>
@@ -379,6 +495,7 @@
 		if (event.key === 'Escape') {
 			valveMenu = null;
 			chargingPumpMenu = null;
+			variablePumpMenu = null;
 		}
 	}}
 />
@@ -463,6 +580,50 @@
 	</div>
 {/if}
 
+{#if variablePumpMenu}
+	<div
+		class="valve-context-menu pump-context-menu"
+		role="menu"
+		aria-label={`${variablePumpMenu.name} speed control`}
+		style:left={`${variablePumpMenu.x}px`}
+		style:top={`${variablePumpMenu.y}px`}
+	>
+		<div class="valve-menu-name">
+			<span>{variablePumpMenu.name}</span>
+			<span>{variablePumpSpeed}%</span>
+		</div>
+		<div class="valve-menu-divider"></div>
+		<label class="pump-speed-slider">
+			<span>Requested speed</span>
+			<input
+				type="range"
+				min="0"
+				max="100"
+				step="1"
+				disabled={variablePumpOperationPending || apiPumps[variablePumpMenu.pumpId]?.destroyed}
+				bind:value={variablePumpSpeed}
+				onchange={() => operateVariablePump(variablePumpSpeed)}
+			/>
+		</label>
+		<div class="pump-speed-presets">
+			{#each [{ label: 'STOP', speed: 0 }, { label: 'SLOW', speed: 25 }, { label: 'MEDIUM', speed: 50 }, { label: 'FAST', speed: 100 }] as preset}
+				<button
+					type="button"
+					role="menuitem"
+					disabled={variablePumpOperationPending || apiPumps[variablePumpMenu.pumpId]?.destroyed}
+					onclick={() => operateVariablePump(preset.speed)}
+				>
+					<span>{preset.label}</span>
+					<span>{preset.speed}%</span>
+				</button>
+			{/each}
+		</div>
+		{#if variablePumpOperationError}
+			<p class="valve-menu-error" role="alert">{variablePumpOperationError}</p>
+		{/if}
+	</div>
+{/if}
+
 {#if chargingPumpMenu}
 	<div
 		class="valve-context-menu pump-context-menu"
@@ -482,7 +643,7 @@
 			<button
 				type="button"
 				role="menuitem"
-				disabled={chargingPumpOperationPending}
+				disabled={chargingPumpOperationPending || apiPumps['charging-pump']?.destroyed}
 				onclick={() => operateChargingPump(operation as 'ON' | 'OFF')}
 			>
 				<span
@@ -516,6 +677,9 @@
 	}
 
 	.primary-circuit :global(#valve-letdown),
+	.primary-circuit :global(#node-pump-a1),
+	.primary-circuit :global(#node-pump-b1),
+	.primary-circuit :global(#node-pump-c1),
 	.primary-circuit :global(#node-charging-pump),
 	.primary-circuit :global(#valve-drain),
 	.primary-circuit :global(#valve-sg-a-inlet),
@@ -559,6 +723,65 @@
 
 	.pump-context-menu .valve-menu-name span {
 		color: #f8fafc;
+	}
+
+	.pump-context-menu {
+		width: 320px;
+		max-width: calc(100vw - 16px);
+	}
+
+	.pump-speed-slider {
+		display: grid;
+		gap: 7px;
+		padding: 2px 6px 9px;
+		color: #94a3b8;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.pump-speed-slider input {
+		width: 100%;
+		height: 6px;
+		margin: 6px 0;
+		border-radius: 0;
+		background: #475569;
+		appearance: none;
+		accent-color: #facc15;
+	}
+
+	.pump-speed-slider input::-webkit-slider-thumb {
+		width: 14px;
+		height: 14px;
+		border: 0;
+		border-radius: 0;
+		background: #facc15;
+		appearance: none;
+		cursor: ew-resize;
+	}
+
+	.pump-speed-slider input::-moz-range-thumb {
+		width: 14px;
+		height: 14px;
+		border: 0;
+		border-radius: 0;
+		background: #facc15;
+		cursor: ew-resize;
+	}
+
+	.pump-speed-presets {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 2px;
+	}
+
+	.pump-speed-presets button {
+		flex-direction: column;
+		gap: 1px;
+		justify-content: space-between;
+		padding: 6px 4px;
+		text-align: center;
 	}
 
 	.valve-menu-divider {

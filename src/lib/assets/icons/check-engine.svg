@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="43 16 222 177" width="222" height="177" fill="#f97316" role="img" aria-label="Check engine warning with exclamation badge">
+  <defs>
+    
+    <mask id="cel-badge-halo">
+      <rect width="320" height="200" fill="#ffffff" />
+      <circle cx="212" cy="140" r="56" fill="#000000" />
+    </mask>
+  </defs>
+
+  
+  <g mask="url(#cel-badge-halo)">
+    
+    <rect x="112" y="24" width="78" height="16" />
+    <rect x="142" y="40" width="18" height="16" />
+
+    
+    <rect x="51" y="56" width="16" height="84" />
+    <rect x="67" y="90" width="18" height="16" />
+
+    
+    <path fill-rule="evenodd" d="
+      M 85 56
+      H 218
+      V 116
+      H 202
+      V 72
+      H 101
+      V 124
+      H 122
+      L 148 156
+      H 164
+      V 172
+      H 131
+      L 105 140
+      H 85
+      Z
+    " />
+
+    
+    <rect x="124" y="85" width="56" height="16" />
+
+    
+    <rect x="235" y="68" width="16" height="44" />
+  </g>
+
+  
+  <g transform="translate(212, 140)">
+    <circle cx="0" cy="0" r="45" />
+    
+    <rect x="-5.5" y="-23" width="11" height="38" fill="#0d1117" />
+    <rect x="-5.5" y="21" width="11" height="10" fill="#0d1117" />
+  </g>
+</svg>

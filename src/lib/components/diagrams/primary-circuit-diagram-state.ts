@@ -23,6 +23,9 @@ export interface PrimaryPumpState extends PrimaryComponentState {
 	orderedSpeedPct?: number;
 	dry?: boolean;
 	overloaded?: boolean;
+	underConstruction?: boolean;
+	flooded?: boolean;
+	maintenanceRequired?: boolean;
 	status?: string;
 	binary?: boolean;
 	running?: boolean;
@@ -212,6 +215,9 @@ export const applyPrimaryCircuitDiagramState: Action<
 			toggleClass(pump, 'is-destroyed', Boolean(value?.destroyed));
 			toggleClass(pump, 'is-dry', Boolean(value?.dry));
 			toggleClass(pump, 'is-overloaded', Boolean(value?.overloaded));
+			toggleClass(pump, 'is-under-construction', Boolean(value?.underConstruction));
+			toggleClass(pump, 'is-flooded', Boolean(value?.flooded));
+			toggleClass(pump, 'needs-maintenance', value?.maintenanceRequired === true);
 			toggleClass(pump, 'is-stopped', spin.stopped || Boolean(value?.destroyed));
 			toggleClass(
 				pump,

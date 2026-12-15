@@ -66,6 +66,63 @@
         fill: #1e242b;
         stroke: none;
       }
+      .pump-icon-background {
+        fill: var(--pump-icon-background, #ffffff);
+        stroke: var(--pump-icon-border, transparent);
+        stroke-width: 3px;
+        transition: fill 150ms ease, stroke 150ms ease;
+      }
+      .pump-icon-details {
+        stroke: var(--pump-icon-details, #0d1117) !important;
+        transition: stroke 150ms ease;
+      }
+      .pump.is-dry { --pump-icon-background: #c77d3a; }
+      .pump.is-flooded {
+        --pump-icon-background: #082f49;
+        --pump-icon-details: #7dd3fc;
+        animation: pump-flooded-alert 500ms ease-in-out infinite;
+      }
+      .pump.is-under-construction {
+        --pump-icon-background: #1e293b;
+        --pump-icon-border: #94a3b8;
+        --pump-icon-details: #94a3b8;
+      }
+      .pump.is-under-construction .pump-icon-background {
+        stroke-dasharray: 5 5;
+        animation: pump-construction-spin 1.5s linear infinite;
+      }
+      .pump.is-under-construction .pump-icon-details {
+        stroke-dasharray: 2 3;
+      }
+      .pump.is-destroyed {
+        --pump-icon-background: #4a171d;
+        --pump-icon-border: #f26b6b;
+        --pump-icon-details: #f26b6b;
+      }
+      .pump.is-destroyed .pump-icon-background {
+        stroke-dasharray: 3 3;
+      }
+      .pump.is-overloaded {
+        animation: pump-overload-alert 500ms ease-in-out infinite;
+      }
+      @keyframes pump-flooded-alert {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+      }
+      @keyframes pump-overload-alert {
+        0%, 100% { --pump-icon-background: #ffffff; }
+        50% { --pump-icon-background: #facc15; }
+      }
+      @keyframes pump-construction-spin {
+        to { stroke-dashoffset: -20; }
+      }
+      .maintenance-badge {
+        display: none;
+        pointer-events: none;
+      }
+      .pump.needs-maintenance .maintenance-badge {
+        display: block;
+      }
       .uninstalled-badge { display: none; }
       @keyframes valve-motion-flash {
         0%, 65%, 100% { opacity: 0.25; }
@@ -133,8 +190,8 @@
     </g>
 
     <g id="pump-icon">
-      <rect width="100" height="100" rx="16" ry="16" fill="#ffffff" />
-      <g fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect class="pump-icon-background" width="100" height="100" rx="16" ry="16" />
+      <g class="pump-icon-details" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="33" y="12" width="34" height="36" rx="4" />
         <line x1="33" y1="19" x2="67" y2="19" />
         <line x1="41" y1="19" x2="41" y2="48" />
@@ -153,6 +210,14 @@
         <rect x="80" y="64" width="7" height="20" rx="2" />
       </g>
     </g>
+    <symbol id="maintenance-badge" viewBox="43 16 222 177">
+      <path fill="#f97316" fill-rule="evenodd" d="M85 56H218V116H202V72H101V124H122L148 156H164V172H131L105 140H85Z M112 24H190V40H160V56H142V40H112Z M51 56H67V140H51Z M124 85H180V101H124Z M235 68H251V112H235Z"/>
+      <g transform="translate(212 140)">
+        <circle r="45" fill="#f97316"/>
+        <rect x="-5.5" y="-23" width="11" height="38" fill="#0d1117"/>
+        <rect x="-5.5" y="21" width="11" height="10" fill="#0d1117"/>
+      </g>
+    </symbol>
 
     <g id="storage-tank-vertical-icon">
       <rect width="100" height="100" rx="16" fill="#ffffff" />
@@ -637,6 +702,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g transform="translate(144, 358)">
       <rect class="component-mask" width="76" height="76" rx="12" />
@@ -646,6 +712,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g class="optional-component steam-generator component-overlay component-steam-generator-a" transform="translate(644, 70)">
       <rect class="component-mask" width="76" height="76" rx="12" />
@@ -656,6 +723,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g class="optional-component turbine component-overlay component-turbine-a" transform="translate(789, 70)">
       <rect class="component-mask" width="78" height="78" rx="12" />
@@ -666,6 +734,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g class="optional-component steam-generator component-overlay component-steam-generator-b" transform="translate(644, 240)">
       <rect class="component-mask" width="76" height="76" rx="12" />
@@ -676,6 +745,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g class="optional-component turbine component-overlay component-turbine-b" transform="translate(789, 240)">
       <rect class="component-mask" width="78" height="78" rx="12" />
@@ -686,6 +756,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g class="optional-component steam-generator component-overlay component-steam-generator-c" transform="translate(644, 410)">
       <rect class="component-mask" width="76" height="76" rx="12" />
@@ -696,6 +767,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
     <g class="optional-component turbine component-overlay component-turbine-c" transform="translate(789, 410)">
       <rect class="component-mask" width="78" height="78" rx="12" />
@@ -710,6 +782,7 @@
       <rect class="component-mask" width="76" height="76" rx="12" />
       <use class="uninstalled-outline" href="#uninstalled-box-icon" />
       <svg viewBox="0 0 100 100" width="76" height="76"><use href="#pump-icon" /></svg>
+      <use href="#maintenance-badge" class="maintenance-badge" x="65" y="6" width="17" height="17" />
     </g>
   </g>
 

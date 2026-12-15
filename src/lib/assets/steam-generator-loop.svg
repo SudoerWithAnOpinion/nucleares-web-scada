@@ -146,13 +146,49 @@
     .pump:not(.is-stopped):not(.is-destroyed):not(.is-uninstalled) .pump-impeller {
       fill: #ffffff;
     }
-    .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+    .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
+      fill: #c77d3a;
+    }
+    .pump.is-flooded:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
+      fill: #082f49;
+    }
+    .pump.is-flooded:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+      fill: #7dd3fc;
+      animation: impeller-spin 1.1s linear infinite, pump-overload-alert 500ms ease-in-out infinite;
+    }
+    .pump.is-under-construction:not(.is-uninstalled):not(.is-destroyed) .pump-housing {
+      fill: #1e293b;
+      stroke: #94a3b8;
+      stroke-dasharray: 4 4;
+      animation: pump-construction-spin 1.5s linear infinite;
+    }
+    .pump.is-under-construction:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 1.5;
+      stroke-dasharray: 2 3;
+      animation: none;
+    }
+    .pump.is-under-construction .pump-chevron {
+      display: none;
+    }
+    .maintenance-badge {
+      display: none;
+      pointer-events: none;
+    }
+    .pump.needs-maintenance .maintenance-badge {
+      display: block;
+    }
+    @keyframes pump-construction-spin {
+      to { stroke-dashoffset: -16; }
+    }
+    .pump.is-overloaded:not(.is-uninstalled):not(.is-destroyed) .pump-impeller {
       animation:
         impeller-spin 1.1s linear infinite,
-        pump-dry-alert 500ms ease-in-out infinite;
+        pump-overload-alert 500ms ease-in-out infinite;
       fill: #facc15;
     }
-    @keyframes pump-dry-alert {
+    @keyframes pump-overload-alert {
       0%, 100% { opacity: 0.35; }
       50% { opacity: 1; }
     }
@@ -239,6 +275,7 @@
     .pump.is-destroyed .pump-housing {
       fill: #4a171d;
       stroke: #f26b6b;
+      stroke-dasharray: 3 3;
       transition: fill 150ms ease, stroke 150ms ease;
     }
     .pump.is-destroyed .pump-impeller {
@@ -381,6 +418,14 @@
     </g>
     <polygon id="flow-triangle" points="0,-4.5 -4,3.5 4,3.5" />
     <path id="curved-chevron-shape" d="M -3.4,-4.4 A 21.8,21.8 0 0,1 1.6,-4.4 L 6.8,0 L 1.6,4.4 A 21.8,21.8 0 0,1 -3.4,4.4 L 1.2,0 Z" />
+    <symbol id="maintenance-badge" viewBox="43 16 222 177">
+      <path fill="#f97316" fill-rule="evenodd" d="M85 56H218V116H202V72H101V124H122L148 156H164V172H131L105 140H85Z M112 24H190V40H160V56H142V40H112Z M51 56H67V140H51Z M124 85H180V101H124Z M235 68H251V112H235Z"/>
+      <g transform="translate(212 140)">
+        <circle r="45" fill="#f97316"/>
+        <rect x="-5.5" y="-23" width="11" height="38" fill="#0d1117"/>
+        <rect x="-5.5" y="21" width="11" height="10" fill="#0d1117"/>
+      </g>
+    </symbol>
   </defs>
   <rect width="360" height="440" fill="#131921" />
   <g id="piping-network">
@@ -438,6 +483,7 @@
       </g>
     </g>
     <rect class="uninstalled-outline" x="-4" y="-4" width="72" height="72" rx="10" />
+    <use href="#maintenance-badge" class="maintenance-badge" x="21" y="-36" width="23" height="23" />
   </g>
   <g id="node-pump" class="component pump is-uninstalled is-stopped" transform="translate(44, 270)">
     <circle class="pump-housing" r="27" fill="#232933" stroke="#9aa5b4" stroke-width="2.5" />

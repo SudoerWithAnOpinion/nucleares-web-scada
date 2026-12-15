@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1200" width="560" height="1200" font-family="'Chakra Petch', sans-serif">
+  <defs>
+    <style>
+      .temperature-title { fill: #cbd5e1; font-family: inherit; font-size: 48px; font-weight: 700; letter-spacing: 4px; text-anchor: middle; }
+      .temperature-number { fill: #f8fafc; font-family: inherit; font-size: 13px; font-weight: 700; }
+      .temperature-value { fill: #f8fafc; font-family: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-anchor: middle; }
+      .temperature-unit { fill: #94a3b8; font-family: inherit; font-size: 11px; font-weight: 700; }
+      .leading-zero { fill: #64748b; }
+      .temperature-needle { transition: transform 250ms ease; }
+      .temperature-lamp {
+        fill: #64748b;
+        stroke: #334155;
+        stroke-width: 1;
+        transition: fill 150ms ease;
+      }
+      .temperature-lamp.is-normal { fill: #16a34a; }
+      .temperature-lamp.is-warning { fill: #eab308; }
+      .temperature-lamp.is-critical { fill: #dc2626; }
+    </style>
+    <g id="fuel-temperature-gauge">
+      <path d="M6 42A36 36 0 0 1 78 42Z" fill="#475569" stroke="#64748b" stroke-width="2"/>
+      <path d="M9 42A33 33 0 0 1 75 42Z" fill="#e2e8f0"/>
+      <path d="M9 42A33 33 0 0 1 10.124 33.459L25.579 37.6A17 17 0 0 0 25 42Z" fill="#16a34a"/>
+      <path d="M10.124 33.459A33 33 0 0 1 18.666 18.666L29.979 29.979A17 17 0 0 0 25.579 37.6Z" fill="#22c55e"/>
+      <path d="M18.666 18.666A33 33 0 0 1 33.459 10.124L37.6 25.579A17 17 0 0 0 29.979 29.979Z" fill="#84cc16"/>
+      <path d="M33.459 10.124A33 33 0 0 1 50.541 10.124L46.4 25.579A17 17 0 0 0 37.6 25.579Z" fill="#eab308"/>
+      <path d="M50.541 10.124A33 33 0 0 1 65.334 18.666L54.021 29.979A17 17 0 0 0 46.4 25.579Z" fill="#f59e0b"/>
+      <path d="M65.334 18.666A33 33 0 0 1 73.876 33.459L58.421 37.6A17 17 0 0 0 54.021 29.979Z" fill="#f97316"/>
+      <path d="M73.876 33.459A33 33 0 0 1 75 42L59 42A17 17 0 0 0 58.421 37.6Z" fill="#dc2626"/>
+      <g stroke="#e2e8f0" stroke-width="2">
+        <path d="M10.124 33.459L25.579 37.6"/>
+        <path d="M18.666 18.666L29.979 29.979"/>
+        <path d="M33.459 10.124L37.6 25.579"/>
+        <path d="M50.541 10.124L46.4 25.579"/>
+        <path d="M65.334 18.666L54.021 29.979"/>
+        <path d="M73.876 33.459L58.421 37.6"/>
+      </g>
+    </g>
+    <g id="fuel-temperature-needle">
+      <polygon points="42,39.5 16,42 42,44.5" fill="#ca8a04" stroke="#854d0e" stroke-width=".8"/>
+      <circle cx="42" cy="42" r="5.5" fill="#ca8a04" stroke="#854d0e" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect width="560" height="1200" fill="#0d1117"/>
+  <text x="280" y="112" class="temperature-title">FUEL CELL</text>
+  <text x="280" y="166" class="temperature-title">TEMPERATURE</text>
+  <g id="temperature-grid"></g>
+</svg>
