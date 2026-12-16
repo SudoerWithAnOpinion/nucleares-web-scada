@@ -31,6 +31,33 @@
       .control-rod-bank.is-uninstalled .rod-value {
         opacity: 0.2;
       }
+      .rod-core {
+        fill: #1e293b;
+      }
+      .control-rod-bank.is-empty .rod-core {
+        fill: #1e293b;
+      }
+      .control-rod-bank.is-exterior .rod-core {
+        fill: #a80707;
+      }
+      .control-rod-bank.is-interior .rod-core {
+        fill: #facc15;
+      }
+      .control-rod-bank.is-unknown .rod-core {
+        fill: #64748b;
+      }
+      .rod-core-track {
+        fill: none;
+        stroke: #3d4447;
+        stroke-width: 5;
+      }
+      .rod-core-progress {
+        fill: none;
+        stroke: #38bdf8;
+        stroke-width: 5;
+        stroke-linecap: butt;
+        transition: stroke-dashoffset 250ms ease;
+      }
     </style>
 
     <rect id="xBar" x="0" y="-8.5" width="34.2" height="17" />
@@ -80,7 +107,9 @@
         <use href="#xBarOuterBorder" transform="rotate(135)" />
       </g>
 
-      <circle cx="0" cy="0" r="15.2" fill="#09090b" stroke="#0d1117" stroke-width="3" />
+      <circle class="rod-core-track" cx="0" cy="0" r="11.5" />
+      <circle class="rod-core-progress" cx="0" cy="0" r="11.5" data-field="fissionable-progress" transform="scale(-1 1) rotate(-90)" />
+      <circle class="rod-core" cx="0" cy="0" r="11.5" stroke="#0d1117" stroke-width="2" />
 
       <use class="rod-socket" data-rod="1" href="#rodSocket" transform="translate(0, -43)" />
       <use class="rod-socket" data-rod="2" href="#rodSocket" transform="translate(30.41, -30.41)" />

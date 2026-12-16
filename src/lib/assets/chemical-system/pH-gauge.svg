@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 540" width="560" height="540" role="img" aria-label="Primary Circuit pH Gauge">
+  <defs>
+    <style>
+      .title-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 44px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        fill: #c8c5be;
+        text-anchor: middle;
+      }
+      .zone-label {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        fill: #8a8884;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .ph-num {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        fill: #3d4447;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+    </style>
+  </defs>
+
+  <rect width="560" height="540" fill="#0d1117" />
+
+  
+  <text x="280" y="64" class="title-text">PRIMARY CIRCUIT</text>
+  <text x="280" y="114" class="title-text">pH</text>
+
+  
+  <g transform="translate(280, 396)">
+    
+    <path d="M -204 0 A 204 204 0 0 1 204 0 L 172 0 A 172 172 0 0 0 -172 0 Z" fill="#6b6967" stroke="#3d4447" stroke-width="3" />
+    
+    <path d="M -172 0 A 172 172 0 0 1 172 0 Z" fill="#d4d2cc" stroke="#3d4447" stroke-width="2" />
+    
+    <path d="M -44.00 0.00 L -116.00 0.00 A 116 116 0 0 1 -112.55 -28.06 L -42.69 -10.64 A 44 44 0 0 0 -44.00 0.00 Z" fill="#e62214" />
+    
+    <path d="M -42.69 -10.64 L -112.55 -28.06 A 116 116 0 0 1 -102.42 -54.46 L -38.85 -20.66 A 44 44 0 0 0 -42.69 -10.64 Z" fill="#f25c14" />
+    
+    <path d="M -38.85 -20.66 L -102.42 -54.46 A 116 116 0 0 1 -86.20 -77.62 L -32.70 -29.44 A 44 44 0 0 0 -38.85 -20.66 Z" fill="#f7941d" />
+    
+    <path d="M -32.70 -29.44 L -86.20 -77.62 A 116 116 0 0 1 -64.87 -96.17 L -24.60 -36.48 A 44 44 0 0 0 -32.70 -29.44 Z" fill="#f7c824" />
+    
+    <path d="M -24.60 -36.48 L -64.87 -96.17 A 116 116 0 0 1 -39.67 -109.00 L -15.05 -41.35 A 44 44 0 0 0 -24.60 -36.48 Z" fill="#d9e021" />
+    
+    <path d="M -15.05 -41.35 L -39.67 -109.00 A 116 116 0 0 1 -13.13 -115.25 L -4.98 -43.72 A 44 44 0 0 0 -15.05 -41.35 Z" fill="#99d61e" />
+    
+    <path d="M -4.98 -43.72 L -13.13 -115.25 A 116 116 0 0 1 13.13 -115.25 L 4.98 -43.72 A 44 44 0 0 0 -4.98 -43.72 Z" fill="#22b52b" />
+    
+    <path d="M 4.98 -43.72 L 13.13 -115.25 A 116 116 0 0 1 39.67 -109.00 L 15.05 -41.35 A 44 44 0 0 0 4.98 -43.72 Z" fill="#18b88a" />
+    
+    <path d="M 15.05 -41.35 L 39.67 -109.00 A 116 116 0 0 1 64.87 -96.17 L 24.60 -36.48 A 44 44 0 0 0 15.05 -41.35 Z" fill="#18b2d8" />
+    
+    <path d="M 24.60 -36.48 L 64.87 -96.17 A 116 116 0 0 1 86.20 -77.62 L 32.70 -29.44 A 44 44 0 0 0 24.60 -36.48 Z" fill="#1b82e6" />
+    
+    <path d="M 32.70 -29.44 L 86.20 -77.62 A 116 116 0 0 1 102.42 -54.46 L 38.85 -20.66 A 44 44 0 0 0 32.70 -29.44 Z" fill="#254be6" />
+    
+    <path d="M 38.85 -20.66 L 102.42 -54.46 A 116 116 0 0 1 112.55 -28.06 L 42.69 -10.64 A 44 44 0 0 0 38.85 -20.66 Z" fill="#4e26e6" />
+    
+    <path d="M 42.69 -10.64 L 112.55 -28.06 A 116 116 0 0 1 116.00 0.00 L 44.00 0.00 A 44 44 0 0 0 42.69 -10.64 Z" fill="#7c1ce6" />
+
+    
+    <path d="M -44 0 A 44 44 0 0 1 44 0 Z" fill="#d4d2cc" />
+
+    
+    <text x="-131.02" y="-16.08" class="ph-num" transform="rotate(-83 -131.02 -16.08)">1</text>
+    <text x="-125.97" y="-39.46" class="ph-num" transform="rotate(-69 -125.97 -39.46)">2</text>
+    <text x="-112.07" y="-69.83" class="ph-num" transform="rotate(-55 -112.07 -69.83)">3</text>
+    <text x="-90.16" y="-96.39" class="ph-num" transform="rotate(-41 -90.16 -96.39)">4</text>
+    <text x="-61.71" y="-116.71" class="ph-num" transform="rotate(-27 -61.71 -116.71)">5</text>
+    <text x="-28.80" y="-128.81" class="ph-num" transform="rotate(-13 -28.80 -128.81)">6</text>
+    <text x="0.00" y="-132.00" class="ph-num">7</text>
+    <text x="28.80" y="-128.81" class="ph-num" transform="rotate(13 28.80 -128.81)">8</text>
+    <text x="61.71" y="-116.71" class="ph-num" transform="rotate(27 61.71 -116.71)">9</text>
+    <text x="90.16" y="-96.39" class="ph-num" transform="rotate(41 90.16 -96.39)">10</text>
+    <text x="112.07" y="-69.83" class="ph-num" transform="rotate(55 112.07 -69.83)">11</text>
+    <text x="125.97" y="-39.46" class="ph-num" transform="rotate(69 125.97 -39.46)">12</text>
+    <text x="131.02" y="-16.08" class="ph-num" transform="rotate(83 131.02 -16.08)">13</text>
+
+    
+    <path d="M -154 -8 L -158 -8 A 158 158 0 0 1 -35.54 -153.94 L -34.64 -150.04" fill="none" stroke="#8a8884" stroke-width="2" />
+    <g transform="translate(-118.49, -104.51) rotate(-48.25)">
+      <rect x="-26" y="-10" width="52" height="20" fill="#d4d2cc" />
+      <text x="0" y="0" class="zone-label">Acidic</text>
+    </g>
+    
+    <text x="0" y="-158" class="zone-label">Neutral</text>
+    
+    <path d="M 34.64 -150.04 L 35.54 -153.94 A 158 158 0 0 1 158 -8 L 154 -8" fill="none" stroke="#8a8884" stroke-width="2" />
+    <g transform="translate(118.49, -104.51) rotate(48.25)">
+      <rect x="-34" y="-10" width="68" height="20" fill="#d4d2cc" />
+      <text x="0" y="0" class="zone-label">Alkaline</text>
+    </g>
+
+    <g transform="rotate(7.5)">
+      <polygon points="-13,0 0,-148 13,0" fill="#9a7428" stroke="#3d4447" stroke-width="2" stroke-linejoin="miter" />
+      <circle cx="0" cy="0" r="32" fill="#9a7428" stroke="#3d4447" stroke-width="2" />
+    </g>
+
+    <rect x="-208" y="-4" width="416" height="96" rx="8" fill="#525356" stroke="#3d4447" stroke-width="3" />
+    <line x1="-204" y1="6" x2="204" y2="6" stroke="#6b6967" stroke-width="4" />
+  </g>
+</svg>

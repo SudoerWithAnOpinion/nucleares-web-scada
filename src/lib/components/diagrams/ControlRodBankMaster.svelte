@@ -9,6 +9,8 @@
 		installed?: boolean;
 		actual?: string | number;
 		ordered?: string | number;
+		fuelState?: 'VACIO' | 'EXTERIOR' | 'INTERIOR';
+		fissionable?: number;
 	}
 
 	export interface Props {
@@ -23,7 +25,9 @@
 				bankOrder.map((bank) => ({
 					bank,
 					actual: $gameVariables.values[`ROD_BANK_POS_${bank - 1}_ACTUAL`],
-					ordered: $gameVariables.values[`ROD_BANK_POS_${bank - 1}_ORDERED`]
+					ordered: $gameVariables.values[`ROD_BANK_POS_${bank - 1}_ORDERED`],
+					fuelState: $gameVariables.coreBays[bank]?.state,
+					fissionable: $gameVariables.coreBays[bank]?.fissionable
 				}))).map((values) => [values.bank, values])
 		)
 	);

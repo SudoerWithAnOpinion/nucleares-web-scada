@@ -8,9 +8,11 @@
 		installed?: boolean;
 		actual?: string | number;
 		ordered?: string | number;
+		fuelState?: 'VACIO' | 'EXTERIOR' | 'INTERIOR';
+		fissionable?: number;
 	}
 
-	let { bank, installed = true, actual, ordered }: Props = $props();
+	let { bank, installed = true, actual, ordered, fuelState, fissionable }: Props = $props();
 	let diagram = $state<HTMLDivElement>();
 
 	function setValue(label: SVGTextElement, value: string) {
@@ -68,6 +70,10 @@
 			'is-aligned',
 			isInstalled && hasOrdered && actualNumeric === orderedNumeric
 		);
+		tile.classList.toggle('is-empty', fuelState === 'VACIO');
+		tile.classList.toggle('is-exterior', fuelState === 'EXTERIOR');
+		tile.classList.toggle('is-interior', fuelState === 'INTERIOR');
+		tile.classList.toggle('is-unknown', fuelState === undefined);
 
 		const bankLabel = svg.querySelector<SVGTextElement>('[data-field="bank"]');
 		if (bankLabel) bankLabel.textContent = `BANK ${bank}`;
@@ -86,6 +92,15 @@
 			if (!label) continue;
 
 			setValue(label, isInstalled && actualInsertion ? actualInsertion : '---.-');
+		}
+
+		const progress = svg.querySelector<SVGCircleElement>('[data-field="fissionable-progress"]');
+		if (progress) {
+			const circumference = 2 * Math.PI * 11.5;
+			progress.style.strokeDasharray = String(circumference);
+			progress.style.strokeDashoffset = String(
+				circumference * (1 - (fissionable ?? 0) / 100)
+			);
 		}
 	});
 </script>

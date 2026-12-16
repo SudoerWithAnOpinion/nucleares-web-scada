@@ -1,3 +1,10 @@
+# Ban AI instructions from this repo
+AGENTS.md
+CLAUDE.md
+.github/copilot-instructions*
+.github/instructions/**/*.instructions.md
+.claude/*
+
 node_modules
 .direnv
 

@@ -17,6 +17,7 @@ interface ValveEntry {
 		BypassMode?: boolean;
 		IsOpened?: boolean;
 		IsClosed?: boolean;
+		Stuck?: boolean;
 		isClosed?: boolean;
 	};
 	state?: {
@@ -24,6 +25,8 @@ interface ValveEntry {
 		byPassMode?: boolean;
 		IsOpened?: boolean;
 		isOpened?: boolean;
+		Stuck?: boolean;
+		stuck?: boolean;
 		isClosed?: boolean;
 	};
 }
@@ -68,6 +71,7 @@ export interface PanelValveState {
 	bypassMode?: boolean;
 	opened?: boolean;
 	closed?: boolean;
+	stuck?: boolean;
 }
 
 export interface VesselState {
@@ -169,6 +173,12 @@ function readEndStop(
 		end === 'opened'
 			? entry?.State?.IsOpened ?? entry?.state?.IsOpened ?? entry?.state?.isOpened
 			: entry?.State?.IsClosed ?? entry?.State?.isClosed ?? entry?.state?.isClosed;
+	return typeof rawValue === 'boolean' ? rawValue : undefined;
+}
+
+function readStuck(panel: ValvePanel, name: string): boolean | undefined {
+	const entry = panel.valves?.[name];
+	const rawValue = entry?.State?.Stuck ?? entry?.state?.Stuck ?? entry?.state?.stuck;
 	return typeof rawValue === 'boolean' ? rawValue : undefined;
 }
 
@@ -290,7 +300,8 @@ export const condenserValves = readable<CondenserValveState>(
 								actuator: readActuator(panel, name),
 								bypassMode: readBypassMode(panel, name),
 								opened: readEndStop(panel, name, 'opened'),
-								closed: readEndStop(panel, name, 'closed')
+								closed: readEndStop(panel, name, 'closed'),
+								stuck: readStuck(panel, name)
 							}
 						])
 					),

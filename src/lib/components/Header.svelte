@@ -2,12 +2,14 @@
 	import { onMount } from 'svelte';
 	import logo from '#lib/assets/nucleares-logo-v2.png';
 	import condenserIcon from '#lib/assets/icons/condenser.svg';
+	import coolingTowerIcon from '#lib/assets/icons/cooling-tower.svg';
 	import powerGeneratorIcon from '#lib/assets/icons/power-generator.svg';
 	import reactorCoreIcon from '#lib/assets/icons/reactor-core.svg';
 	import steamGeneratorIcon from '#lib/assets/icons/steam-generator.svg';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import AlarmList from '#lib/components/game-state/AlarmList.svelte';
+	import SupervisoryList from '#lib/components/game-state/SupervisoryList.svelte';
 	import CoreState from '#lib/components/game-state/CoreState.svelte';
 	import CriticalEvents from '#lib/components/game-state/CriticalEvents.svelte';
 	import SimSpeed from '#lib/components/game-state/SimSpeed.svelte';
@@ -176,7 +178,7 @@
 					? 'border-amber-400'
 					: 'border-transparent'}"
 			>
-				<img src={reactorCoreIcon} alt="" aria-hidden="true" class="h-10 w-auto" />
+				<img src={coolingTowerIcon} alt="" aria-hidden="true" class="h-10 w-auto" />
 				<span>
 					<span class="block">Plant</span>
 					<span class="block">Overview</span>
@@ -236,7 +238,10 @@
 				<span class="block">Condenser</span>
 			</a>
 
-			<AlarmList />
+			<div class="flex flex-col gap-1">
+				<AlarmList />
+				<SupervisoryList />
+			</div>
 		</nav>
 	</div>
 </header>
@@ -244,6 +249,30 @@
 <CriticalEvents />
 
 <style>
+	:global(body) {
+		transition: padding-right 180ms ease-out;
+	}
+
+	:global(body.alarm-panel-pinned),
+	:global(body.supervisory-panel-pinned) {
+		padding-right: min(20.4rem, 100vw);
+	}
+
+	:global(body.alarm-panel-pinned.supervisory-panel-pinned) {
+		--pinned-drawer-width: min(20.4rem, 50vw);
+		padding-right: calc(2 * var(--pinned-drawer-width));
+	}
+
+	:global(body.alarm-panel-pinned .supervisory-panel.open),
+	:global(body.supervisory-panel-pinned:not(.alarm-panel-pinned) .alarm-panel.open) {
+		right: var(--pinned-drawer-width, min(20.4rem, 100vw));
+	}
+
+	:global(body.alarm-panel-pinned.supervisory-panel-pinned .alarm-panel),
+	:global(body.alarm-panel-pinned.supervisory-panel-pinned .supervisory-panel) {
+		width: var(--pinned-drawer-width);
+	}
+
 	.server-status {
 		list-style: none;
 	}
@@ -264,6 +293,10 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		:global(body) {
+			transition: none;
+		}
+
 		.connection-dot.is-lost {
 			animation: none;
 		}

@@ -1,14 +1,18 @@
 <script lang="ts">
 	import 'virtual:uno.css';
+	import { onMount } from 'svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import Header from '#lib/components/Header.svelte';
+	import { initializeSmartOrdering } from '#lib/stores/smart-ordering';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	onMount(initializeSmartOrdering);
 </script>
 
 <svelte:head>

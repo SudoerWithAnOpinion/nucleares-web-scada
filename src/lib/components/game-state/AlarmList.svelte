@@ -89,7 +89,7 @@
 <button
 	type="button"
 	class:has-alarms={alarms.length > 0 && !open}
-	class="cursor-pointer select-none border px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors {alarms.length
+	class="cursor-pointer select-none border px-2 py-0.5 text-xs font-medium uppercase tracking-wide transition-colors {alarms.length
 		? 'border-red-500 bg-red-950 text-red-100'
 		: 'border-neutral-700 bg-neutral-800 text-neutral-300'}"
 	aria-label={m.active_alarms({ count: alarms.length })}
@@ -115,6 +115,7 @@
 	class:open
 	class="alarm-panel fixed inset-y-0 right-0 z-50 flex w-[20.4rem] max-w-full flex-col border-l border-neutral-700 bg-neutral-900 shadow-2xl"
 	aria-hidden={!open}
+	inert={!open}
 >
 	<header class="flex items-center justify-between border-b border-neutral-700 px-4 py-3">
 		<h2 class="m-0 text-sm font-semibold uppercase tracking-widest text-neutral-100">
@@ -175,14 +176,6 @@
 </aside>
 
 <style>
-	:global(body) {
-		transition: padding-right 180ms ease-out;
-	}
-
-	:global(body.alarm-panel-pinned) {
-		padding-right: 20.4rem;
-	}
-
 	.has-alarms {
 		animation: alarm-flash 1s steps(2, end) infinite;
 	}
@@ -228,10 +221,6 @@
 		}
 
 		.alarm-panel {
-			transition: none;
-		}
-
-		:global(body) {
 			transition: none;
 		}
 	}

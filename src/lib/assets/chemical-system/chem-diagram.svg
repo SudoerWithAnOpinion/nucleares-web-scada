@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="group" aria-label="Primary Circuit Chemical System Schematic" font-family="'Chakra Petch', sans-serif">
+  <defs>
+    <style>
+      .node-title {
+        font-size: 20px;
+        font-weight: 500;
+        fill: #b8bcc2;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .node-val {
+        font-size: 22px;
+        font-weight: 700;
+        fill: #d4d2cc;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .comp-label {
+        font-size: 18px;
+        font-weight: 500;
+        fill: #b8bcc2;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .status-label {
+        font-size: 18px;
+        font-weight: 700;
+        fill: #d4d2cc;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .node-val, .status-label { font-variant-numeric: tabular-nums; }
+      .leading-zero { fill: #64748b; opacity: 0.45; }
+      .pump, .valve { cursor: context-menu; }
+      .valve-body { fill: var(--valve-fill, #64748b); transition: fill 150ms ease; }
+      .valve-stuck-marker {
+        visibility: var(--stuck-visibility, hidden);
+        stroke: #ef4444;
+        stroke-width: 3;
+        stroke-linecap: butt;
+      }
+      .valve-manual-handle {
+        visibility: var(--manual-visibility, hidden);
+        fill: none;
+        stroke: #cbd5e1;
+        stroke-width: 2;
+        stroke-linecap: square;
+      }
+      .valve-chevron-out { visibility: var(--opening-visible, hidden); fill: #38bdf8; }
+      .valve-chevron-in { visibility: var(--closing-visible, hidden); fill: #f59e0b; }
+      .valve.is-opening { --opening-visible: visible; }
+      .valve.is-closing { --closing-visible: visible; }
+      .valve.is-stuck { --stuck-visibility: visible; }
+      .valve.is-manual { --manual-visibility: visible; }
+      .valve-chevron use { animation: valve-motion-flash 1.08s ease-in-out infinite; }
+      .valve-chevron-out use:nth-child(1), .valve-chevron-out use:nth-child(4),
+      .valve-chevron-in use:nth-child(3), .valve-chevron-in use:nth-child(6) { animation-delay: -270ms; }
+      .valve-chevron-out use:nth-child(3), .valve-chevron-out use:nth-child(6),
+      .valve-chevron-in use:nth-child(1), .valve-chevron-in use:nth-child(4) { animation-delay: 270ms; }
+      @keyframes valve-motion-flash {
+        0%, 65%, 100% { opacity: .25; }
+        25%, 35% { opacity: 1; }
+      }
+      .pump-housing {
+        fill: var(--housing-fill, #232933); stroke: var(--housing-stroke, #9aa5b4);
+        stroke-dasharray: var(--housing-dash, none); visibility: var(--pump-visibility, visible);
+        animation: var(--housing-animation, none) 1.5s linear infinite;
+      }
+      .pump-impeller {
+        fill: var(--impeller-fill, #5b6573); stroke: var(--impeller-stroke, none);
+        stroke-width: 1.5; stroke-dasharray: 2 3; visibility: var(--pump-visibility, visible);
+        transform-origin: 0 0;
+        animation: impeller-spin var(--spin-duration, 30s) linear infinite,
+          var(--alert-animation, none) 500ms ease-in-out infinite;
+        animation-play-state: var(--spin-state, paused), running;
+      }
+      @keyframes impeller-spin { to { transform: rotate(-360deg); } }
+      @keyframes pump-construction { to { stroke-dashoffset: -16; } }
+      @keyframes pump-alert { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+      .pump:not(.is-stopped):not(.is-destroyed):not(.is-uninstalled) { --impeller-fill: #fff; }
+      .pump.is-dry:not(.is-uninstalled):not(.is-destroyed) { --housing-fill: #c77d3a; }
+      .pump.is-flooded:not(.is-uninstalled):not(.is-destroyed) { --housing-fill: #082f49; --impeller-fill: #7dd3fc; --alert-animation: pump-alert; }
+      .pump.is-overloaded:not(.is-uninstalled):not(.is-destroyed) { --impeller-fill: #facc15; --alert-animation: pump-alert; }
+      .pump.is-under-construction:not(.is-uninstalled):not(.is-destroyed) {
+        --housing-fill: #1e293b; --housing-stroke: #94a3b8; --housing-dash: 4 4; --housing-animation: pump-construction;
+        --impeller-fill: none; --impeller-stroke: #94a3b8; --spin-state: paused;
+      }
+      .pump.is-destroyed { --housing-fill: #4a171d; --housing-stroke: #f26b6b; --housing-dash: 3 3; --impeller-fill: #c45b66; }
+      .pump.is-uninstalled { --pump-visibility: hidden; --uninstalled-visibility: visible; }
+      .uninstalled-outline { visibility: var(--uninstalled-visibility, hidden); fill: none; stroke: #9aa5b4; stroke-width: 1.75; stroke-dasharray: 5 5; }
+      .maintenance-badge { visibility: var(--maintenance-visibility, hidden); }
+      .pump.needs-maintenance { --maintenance-visibility: visible; }
+      .pump-speed-up { visibility: var(--speed-up-visibility, hidden); }
+      .pump-speed-down { visibility: var(--speed-down-visibility, hidden); }
+      .pump.is-speeding-up:not(.is-stopped):not(.is-destroyed):not(.is-uninstalled):not(.is-under-construction) { --speed-up-visibility: visible; }
+      .pump.is-slowing-down:not(.is-stopped):not(.is-destroyed):not(.is-uninstalled):not(.is-under-construction) { --speed-down-visibility: visible; }
+      .pump-chevron { animation: pump-chevron-flash 1.1s ease-in-out infinite; }
+      .pump-chevron:nth-child(2) { animation-delay: .18s; }
+      .pump-chevron:nth-child(3) { animation-delay: .36s; }
+      .pump-speed-up { --chevron-active: #38bdf8; }
+      .pump-speed-down { --chevron-active: #f59e0b; }
+      @keyframes pump-chevron-flash {
+        0%, 100% { fill: #fff; opacity: .35; }
+        45%, 65% { fill: var(--chevron-active); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pump-impeller, .pump-chevron, .valve-chevron use, .pump-housing { animation: none !important; }
+      }
+    </style>
+
+    
+    <path id="curved-chevron" d="M -3.4,-4.4 A 21.8,21.8 0 0,1 1.6,-4.4 L 6.8,0 L 1.6,4.4 A 21.8,21.8 0 0,1 -3.4,4.4 L 1.2,0 Z" />
+    <g id="steam-pump">
+      <circle class="pump-housing" r="27" fill="#232933" stroke="#9aa5b4" stroke-width="2.5" />
+      <g class="pump-impeller" fill="#5b6573">
+        <circle r="5" />
+        <polygon points="0,0 -10,-16 4,-17" />
+        <polygon points="0,0 -10,-16 4,-17" transform="rotate(120)" />
+        <polygon points="0,0 -10,-16 4,-17" transform="rotate(240)" />
+      </g>
+      <g class="pump-flow-indicators pump-speed-down" aria-hidden="true">
+        <use href="#curved-chevron" class="pump-chevron" transform="translate(16.9,-13.8) rotate(51)" />
+        <use href="#curved-chevron" class="pump-chevron" transform="translate(21.8,0) rotate(90)" />
+        <use href="#curved-chevron" class="pump-chevron" transform="translate(16.9,13.8) rotate(129)" />
+      </g>
+      <g class="pump-flow-indicators pump-speed-up" aria-hidden="true">
+        <use href="#curved-chevron" class="pump-chevron" transform="translate(16.9,-13.8) rotate(231)" />
+        <use href="#curved-chevron" class="pump-chevron" transform="translate(21.8,0) rotate(270)" />
+        <use href="#curved-chevron" class="pump-chevron" transform="translate(16.9,13.8) rotate(309)" />
+      </g>
+      <circle class="uninstalled-outline" r="27" />
+      <g class="maintenance-badge" transform="translate(20,-32)" fill="#f97316">
+        <circle r="9" />
+        <path d="M-1,-5 H1 V2 H-1 Z M-1,4 H1 V6 H-1 Z" fill="#0d1117" />
+      </g>
+    </g>
+
+    
+    <g id="steam-valve">
+      <g class="valve-body">
+        <polygon points="-18,-13 -18,13 0,0" />
+        <polygon points="18,-13 18,13 0,0" />
+      </g>
+      <g class="valve-manual-handle" aria-hidden="true">
+        <line x1="0" y1="-7" x2="0" y2="0" />
+        <circle cx="0" cy="-12" r="5" />
+        <line x1="-5" y1="-12" x2="5" y2="-12" />
+        <line x1="0" y1="-17" x2="0" y2="-7" />
+      </g>
+      <line class="valve-stuck-marker" x1="0" y1="-18" x2="0" y2="18" aria-hidden="true" />
+      <g class="valve-chevron valve-chevron-out" transform="rotate(90)" aria-hidden="true">
+        <use href="#curved-chevron" transform="translate(-9,0) rotate(180) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(-13,0) rotate(180) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(-17,0) rotate(180) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(9,0) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(13,0) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(17,0) scale(.5,1.3)" />
+      </g>
+      <g class="valve-chevron valve-chevron-in" transform="rotate(90)" aria-hidden="true">
+        <use href="#curved-chevron" transform="translate(-9,0) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(-13,0) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(-17,0) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(9,0) rotate(180) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(13,0) rotate(180) scale(.5,1.3)" />
+        <use href="#curved-chevron" transform="translate(17,0) rotate(180) scale(.5,1.3)" />
+      </g>
+    </g>
+  </defs>
+
+  
+  <rect width="1120" height="540" fill="#0d1117" />
+
+  
+  <g fill="none" stroke="#9ea4ad" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    
+    <polyline points="190,72 546,72" />
+    <polyline points="602,72 864,72 864,128 934,128" />
+
+    
+    <line x1="190" y1="264" x2="250" y2="264" />
+    <line x1="290" y1="264" x2="368" y2="264" />
+    <line x1="423" y1="264" x2="464" y2="264" />
+
+    
+    <line x1="190" y1="436" x2="250" y2="436" />
+    <polyline points="290,436 352,436 352,264" />
+
+    
+    <line x1="624" y1="242" x2="740" y2="242" />
+    <line x1="796" y1="242" x2="836" y2="242" />
+    <line x1="874" y1="242" x2="934" y2="242" />
+
+    
+    <line x1="624" y1="288" x2="676" y2="288" />
+    <line x1="714" y1="288" x2="934" y2="288" />
+
+    
+    <polyline points="546,310 546,436 660,436" />
+  </g>
+
+  
+  <circle cx="352" cy="264" r="5" fill="#d4d2cc" />
+
+  
+  
+  <g transform="translate(32, 34)">
+    <rect x="0" y="0" width="158" height="76" rx="10" fill="#1b2028" stroke="#9ea4ad" stroke-width="2.5" />
+    <text x="79" y="25" class="node-title">Boron</text>
+    <text x="79" y="54" class="node-val" id="boron-level">-- %</text>
+  </g>
+  <line x1="72" y1="110" x2="72" y2="126" fill="none" stroke="#9ea4ad" stroke-width="3" />
+  <g transform="translate(72, 144)">
+    <g class="valve" data-valve="boron-purge" role="button" tabindex="0" aria-label="Boron purge valve controls" transform="rotate(90)"><use href="#steam-valve" /></g>
+    <text x="47" y="-10" class="comp-label">Purge</text>
+    <text x="49" y="14" class="status-label" data-valve-label="boron-purge">UNK %</text>
+  </g>
+  <g fill="#ef4444" transform="translate(72 176) rotate(90)" aria-hidden="true">
+    <use href="#curved-chevron" transform="translate(-9 0) scale(.75 1.25)" />
+    <use href="#curved-chevron" transform="translate(0 0) scale(.75 1.25)" />
+    <use href="#curved-chevron" transform="translate(9 0) scale(.75 1.25)" />
+  </g>
+
+  
+  <g transform="translate(32, 226)">
+    <rect x="0" y="0" width="158" height="76" rx="10" fill="#1b2028" stroke="#9ea4ad" stroke-width="2.5" />
+    <text x="79" y="25" class="node-title">NaOH</text>
+    <text x="79" y="54" class="node-val" id="naoh-level">-- %</text>
+  </g>
+  <line x1="72" y1="302" x2="72" y2="318" fill="none" stroke="#9ea4ad" stroke-width="3" />
+  <g transform="translate(72, 336)">
+    <g class="valve" data-valve="naoh-purge" role="button" tabindex="0" aria-label="NaOH purge valve controls" transform="rotate(90)"><use href="#steam-valve" /></g>
+    <text x="47" y="-10" class="comp-label">Purge</text>
+    <text x="49" y="14" class="status-label" data-valve-label="naoh-purge">UNK %</text>
+  </g>
+  <g fill="#ef4444" transform="translate(72 368) rotate(90)" aria-hidden="true">
+    <use href="#curved-chevron" transform="translate(-9 0) scale(.75 1.25)" />
+    <use href="#curved-chevron" transform="translate(0 0) scale(.75 1.25)" />
+    <use href="#curved-chevron" transform="translate(9 0) scale(.75 1.25)" />
+  </g>
+
+  
+  <g transform="translate(32, 398)">
+    <rect x="0" y="0" width="158" height="76" rx="10" fill="#1b2028" stroke="#9ea4ad" stroke-width="2.5" />
+    <text x="79" y="25" class="node-title">Water</text>
+    <text x="79" y="54" class="node-val" id="water-level">-- %</text>
+  </g>
+
+  
+  <g transform="translate(464, 218)">
+    <rect x="0" y="0" width="160" height="92" rx="10" fill="#1b2028" stroke="#9ea4ad" stroke-width="2.5" />
+    <text x="80" y="46" class="node-title">Ion column</text>
+  </g>
+
+  
+  <g transform="translate(660, 398)">
+    <rect x="0" y="0" width="162" height="76" rx="10" fill="#1b2028" stroke="#9ea4ad" stroke-width="2.5" />
+    <text x="81" y="25" class="node-title">Waste</text>
+    <text x="81" y="54" class="node-val">-- %</text>
+  </g>
+
+  
+  <rect x="934" y="84" width="160" height="340" rx="10" fill="#1b2028" stroke="#9ea4ad" stroke-width="2.5" />
+  <text x="1014" y="254" class="node-title">Core</text>
+
+  
+  
+  <g transform="translate(574, 72)">
+    <g class="pump is-stopped" data-pump="dosing" role="button" tabindex="0" aria-label="Dosing pump controls"><use href="#steam-pump" /></g>
+    <text x="0" y="48" class="comp-label">Dosing pump</text>
+    <text x="0" y="82" class="status-label" data-pump-label="dosing">UNKNOWN</text>
+  </g>
+
+  
+  <g transform="translate(396, 264)">
+    <g class="pump is-stopped" data-pump="cleaning" role="button" tabindex="0" aria-label="Cleaning pump controls"><use href="#steam-pump" /></g>
+    <text x="0" y="-76" class="status-label" data-pump-label="cleaning">UNKNOWN</text>
+    <text x="0" y="-44" class="comp-label">Cleaning</text>
+  </g>
+
+  
+  <g transform="translate(768, 242)">
+    <g class="pump is-stopped" data-pump="filtering" role="button" tabindex="0" aria-label="Filtering pump controls"><use href="#steam-pump" /></g>
+    <text x="0" y="-76" class="status-label" data-pump-label="filtering">UNKNOWN</text>
+    <text x="0" y="-44" class="comp-label">Filtering</text>
+  </g>
+
+  
+  
+  <g transform="translate(270, 264)">
+    <g class="valve" data-valve="naoh" role="button" tabindex="0" aria-label="NaOH valve controls"><use href="#steam-valve" /></g>
+    <text x="0" y="-32" class="comp-label">NaOH</text>
+    <text x="0" y="32" class="status-label" data-valve-label="naoh">UNK %</text>
+  </g>
+
+  
+  <g transform="translate(270, 436)">
+    <g class="valve" data-valve="water" role="button" tabindex="0" aria-label="Water valve controls"><use href="#steam-valve" /></g>
+    <text x="0" y="-32" class="comp-label">Water</text>
+    <text x="0" y="32" class="status-label" data-valve-label="water">UNK %</text>
+  </g>
+
+  
+  <g transform="translate(696, 288)">
+    <g class="valve" data-valve="return" role="button" tabindex="0" aria-label="Return valve controls"><use href="#steam-valve" /></g>
+    <text x="0" y="-32" class="status-label" data-valve-label="return">UNK %</text>
+    <text x="0" y="34" class="comp-label">Return</text>
+  </g>
+
+  
+  <g transform="translate(856, 242)">
+    <g class="valve" data-valve="outlet" role="button" tabindex="0" aria-label="Outlet valve controls"><use href="#steam-valve" /></g>
+    <text x="0" y="-32" class="comp-label">Outlet</text>
+    <text x="0" y="32" class="status-label" data-valve-label="outlet">UNK %</text>
+  </g>
+</svg>

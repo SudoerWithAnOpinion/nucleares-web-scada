@@ -137,59 +137,52 @@ async function fetchResistorBanks(connection: ServerConnection): Promise<Resisto
 	return parseResistorBanks(await response.text());
 }
 
-async function fetchCoreBay(
-	connection: ServerConnection,
-	bay: number
-): Promise<[number, NonNullable<GameVariableSnapshot['coreBays'][number]>]> {
-	const fetchValue = async (variable: string) => {
-		const url = new URL(`http://${connection.host}:${connection.port}/`);
-		url.searchParams.set('variable', variable);
-		const response = await fetch(url, { cache: 'no-store' });
-		if (!response.ok) throw new Error(`Game API returned ${response.status} for ${variable}.`);
-		return (await response.text()).trim();
-	};
-	const [hatchRaw, stateRaw, fissionableRaw, temperatureRaw] = await Promise.all([
-		fetchValue(`CORE_BAY_${bay}_HATCH_OPEN`),
-		fetchValue(`CORE_BAY_${bay}_STATE`),
-		fetchValue(`CORE_FUEL_${bay}_FISSIONABLE`),
-		fetchValue(`CORE_FUEL_${bay}_TEMPERATURE`)
-	]);
-	const hatchValue = hatchRaw.replace(/^"|"$/g, '').toLowerCase();
-	const hatchOpen =
-		hatchValue === 'true' || hatchValue === '1'
-			? true
-			: hatchValue === 'false' || hatchValue === '0'
-				? false
-				: undefined;
-	const normalizedState = stateRaw.replace(/^"|"$/g, '').trim().toUpperCase();
-	const state = ['VACIO', 'EXTERIOR', 'INTERIOR'].includes(normalizedState)
-		? (normalizedState as 'VACIO' | 'EXTERIOR' | 'INTERIOR')
-		: undefined;
-	const fissionableValue = Number(fissionableRaw);
-	const temperatureValue = Number(temperatureRaw.replace(/^"|"$/g, ''));
-	return [
-		bay,
-		{
-			hatchOpen,
-			state,
-			fissionable: Number.isFinite(fissionableValue)
-				? Math.max(0, Math.min(100, fissionableValue))
-				: undefined,
-			temperature: Number.isFinite(temperatureValue)
-				? Math.max(0, temperatureValue)
-				: undefined
-		}
-	];
+function unquoteValue(value: string): string {
+	return value.trim().replace(/^"|"$/g, '').trim();
 }
 
-async function fetchCoreBays(
-	connection: ServerConnection
-): Promise<GameVariableSnapshot['coreBays']> {
-	const results = await Promise.allSettled(
-		Array.from({ length: 9 }, (_, index) => fetchCoreBay(connection, index + 1))
-	);
+function parseNumericValue(value: string | undefined): number {
+	if (value === undefined) return NaN;
+	const normalized = unquoteValue(value);
+	return normalized ? Number(normalized) : NaN;
+}
+
+export function parseCoreBayValues(
+	values: GameVariableValues
+): GameVariableSnapshot['coreBays'] {
 	return Object.fromEntries(
-		results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
+		Array.from({ length: 9 }, (_, index) => {
+			const bay = index + 1;
+			const hatchValue = unquoteValue(values[`CORE_BAY_${bay}_HATCH_OPEN`] ?? '').toLowerCase();
+			const hatchOpen =
+				hatchValue === 'true' || hatchValue === '1'
+					? true
+					: hatchValue === 'false' || hatchValue === '0'
+						? false
+						: undefined;
+			const normalizedState = unquoteValue(values[`CORE_BAY_${bay}_STATE`] ?? '').toUpperCase();
+			const state = ['VACIO', 'EXTERIOR', 'INTERIOR'].includes(normalizedState)
+				? (normalizedState as 'VACIO' | 'EXTERIOR' | 'INTERIOR')
+				: undefined;
+			const fissionableRaw = values[`CORE_FUEL${bay}_FISSIONABLE`];
+			const temperatureRaw = values[`CORE_FUEL_${bay}_TEMPERATURE`];
+			const fissionableValue = parseNumericValue(fissionableRaw);
+			const temperatureValue = parseNumericValue(temperatureRaw);
+
+			return [
+				bay,
+				{
+					hatchOpen,
+					state,
+					fissionable: Number.isFinite(fissionableValue)
+						? Math.max(0, Math.min(100, fissionableValue))
+						: undefined,
+					temperature: Number.isFinite(temperatureValue)
+						? Math.max(0, temperatureValue)
+						: undefined
+				}
+			];
+		})
 	);
 }
 
@@ -219,12 +212,12 @@ export const gameVariables = readable<GameVariableSnapshot>(
 			running = true;
 
 			try {
-				const [values, inventory, resistorBanks, coreBays] = await Promise.all([
+				const [values, inventory, resistorBanks] = await Promise.all([
 					fetchBatch(connection),
 					fetchInventory(connection),
-					fetchResistorBanks(connection),
-					fetchCoreBays(connection)
+					fetchResistorBanks(connection)
 				]);
+				const coreBays = parseCoreBayValues(values);
 				markServerConnectionConnected();
 				set({
 					values,

@@ -53,7 +53,7 @@ const flowKeys = [
 
 const valveNames = ['admission', 'bypass', 'vent', 'feed', 'exhaust'];
 
-function valveColor(opening: number) {
+export function valveColor(opening: number) {
 	const percent = Math.max(0, Math.min(100, opening)) / 100;
 	let red: number;
 	let green: number;
@@ -91,11 +91,16 @@ function setText(svg: SVGSVGElement, id: string, value: string | undefined) {
 }
 
 function setPaddedPercentText(svg: SVGSVGElement, id: string, value: string | undefined) {
-	if (value === undefined) return setText(svg, id, value);
-
 	const element = svg.querySelector<SVGTextElement>(`#${id}`);
+	if (element && value !== undefined) setPaddedText(element, value);
+}
+
+export function setPaddedText(element: Element, value: string) {
 	const match = value.match(/^(.*?)(0*)([1-9]\d*(?:\.\d+)?|0(?:\.\d+)?)(%| %.*| .*?)?$/);
-	if (!element || !match) return setText(svg, id, value);
+	if (!match) {
+		element.textContent = value;
+		return;
+	}
 
 	const [, prefix, leadingZeros, digits, suffix = ''] = match;
 	element.replaceChildren(prefix);

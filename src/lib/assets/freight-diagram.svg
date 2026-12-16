@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 60 1140 686" width="1140" height="686" role="img" aria-label="Freight and Chemical Transfer System Schematic">
+  <defs>
+    <style>
+      .node-label {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        fill: #c8c5be;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .valve-label {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        fill: #b8bcc2;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .valve { cursor: context-menu; }
+      .valve-body { fill: var(--valve-fill, #64748b); transition: fill 150ms ease; }
+      .valve-chevron { display: none; fill: #38bdf8; }
+      .valve.is-opening .valve-chevron-out { display: block; }
+      .valve.is-closing .valve-chevron-in { display: block; fill: #f59e0b; }
+      .valve.is-opening .valve-chevron-out use,
+      .valve.is-closing .valve-chevron-in use { animation: valve-motion-flash 1.08s ease-in-out infinite; opacity: .25; }
+      .valve.is-opening .valve-chevron-out use:nth-child(1),
+      .valve.is-opening .valve-chevron-out use:nth-child(4),
+      .valve.is-closing .valve-chevron-in use:nth-child(3),
+      .valve.is-closing .valve-chevron-in use:nth-child(6) { animation-delay: -270ms; }
+      .valve.is-opening .valve-chevron-out use:nth-child(3),
+      .valve.is-opening .valve-chevron-out use:nth-child(6),
+      .valve.is-closing .valve-chevron-in use:nth-child(1),
+      .valve.is-closing .valve-chevron-in use:nth-child(4) { animation-delay: 270ms; }
+      .valve-stuck-marker { display: none; stroke: #ef4444; stroke-width: 3; stroke-linecap: butt; }
+      .valve.is-stuck .valve-stuck-marker { display: block; }
+      .valve-manual-handle {
+        display: var(--manual-handle-display, none);
+        fill: none;
+        stroke: #cbd5e1;
+        stroke-width: 2;
+      }
+      .valve.is-manual { --manual-handle-display: block; }
+      @keyframes valve-motion-flash {
+        0%, 65%, 100% { opacity: .25; }
+        25%, 35% { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .valve.is-opening .valve-chevron-out use,
+        .valve.is-closing .valve-chevron-in use { animation: none !important; }
+      }
+    </style>
+
+    <path id="curved-chevron-shape" d="M -3.4,-4.4 A 21.8,21.8 0 0,1 1.6,-4.4 L 6.8,0 L 1.6,4.4 A 21.8,21.8 0 0,1 -3.4,4.4 L 1.2,0 Z" />
+    <g id="diagram-valve">
+      <g class="valve-body">
+        <polygon points="-18,-13 -18,13 0,0" />
+        <polygon points="18,-13 18,13 0,0" />
+      </g>
+      <g class="valve-chevron valve-chevron-out" aria-hidden="true">
+        <use href="#curved-chevron-shape" transform="translate(-9 0) rotate(180) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(-13 0) rotate(180) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(-17 0) rotate(180) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(9 0) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(13 0) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(17 0) scale(.5 1.3)" />
+      </g>
+      <g class="valve-chevron valve-chevron-in" aria-hidden="true">
+        <use href="#curved-chevron-shape" transform="translate(-9 0) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(-13 0) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(-17 0) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(9 0) rotate(180) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(13 0) rotate(180) scale(.5 1.3)" />
+        <use href="#curved-chevron-shape" transform="translate(17 0) rotate(180) scale(.5 1.3)" />
+      </g>
+      <g class="valve-manual-handle" aria-hidden="true">
+        <line x1="0" y1="-7" x2="0" y2="0" />
+        <circle cx="0" cy="-12" r="5" />
+        <line x1="-5" y1="-12" x2="5" y2="-12" />
+        <line x1="0" y1="-17" x2="0" y2="-7" />
+      </g>
+      <line class="valve-stuck-marker" x1="0" y1="-18" x2="0" y2="18" aria-hidden="true" />
+    </g>
+  </defs>
+
+  
+  <rect x="80" y="60" width="1140" height="686" fill="#0d1117" />
+
+  
+  <g fill="none" stroke="#9ea4ad" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    
+    <line x1="130" y1="146" x2="176" y2="146" />
+    <line x1="248" y1="146" x2="366" y2="146" />
+    <line x1="438" y1="146" x2="556" y2="146" />
+
+    
+    <line x1="628" y1="146" x2="700" y2="146" />
+    <line x1="700" y1="146" x2="700" y2="478" />
+
+    
+    <line x1="700" y1="146" x2="770" y2="146" />
+    <line x1="806" y1="146" x2="884" y2="146" />
+
+    
+    <line x1="700" y1="312" x2="770" y2="312" />
+    <line x1="806" y1="312" x2="884" y2="312" />
+    <line x1="956" y1="312" x2="1002" y2="312" />
+    <line x1="1074" y1="312" x2="1122" y2="312" />
+
+    
+    <line x1="700" y1="478" x2="770" y2="478" />
+    <line x1="806" y1="478" x2="884" y2="478" />
+    <line x1="956" y1="478" x2="1002" y2="478" />
+    <line x1="1074" y1="478" x2="1122" y2="478" />
+
+    
+    <line x1="130" y1="395" x2="176" y2="395" />
+    <polyline points="248,395 282,395 282,312 328,312" />
+    <line x1="364" y1="312" x2="464" y2="312" />
+
+    <polyline points="282,395 282,644 328,644" />
+    <line x1="364" y1="644" x2="464" y2="644" />
+
+    <polyline points="282,395 282,478 328,478" />
+    <line x1="364" y1="478" x2="464" y2="478" />
+  </g>
+
+  <g fill="#ffffff" transform="translate(112 146)" aria-hidden="true">
+    <use href="#curved-chevron-shape" transform="translate(-9 0) scale(.75 1.25)" />
+    <use href="#curved-chevron-shape" transform="translate(0 0) scale(.75 1.25)" />
+    <use href="#curved-chevron-shape" transform="translate(9 0) scale(.75 1.25)" />
+  </g>
+
+  <g fill="#ffffff" transform="translate(112 395)" aria-hidden="true">
+    <use href="#curved-chevron-shape" transform="translate(-9 0) scale(.75 1.25)" />
+    <use href="#curved-chevron-shape" transform="translate(0 0) scale(.75 1.25)" />
+    <use href="#curved-chevron-shape" transform="translate(9 0) scale(.75 1.25)" />
+  </g>
+  <g data-node-icon="truck" data-truck-icon transform="translate(120 434)" />
+
+  
+  <g transform="translate(212, 146)">
+    <text x="0" y="-66" class="node-label">EXTERNAL FREIGHT</text>
+    <text x="0" y="-48" class="node-label">PUMP</text>
+    <g data-node-icon="pump" />
+  </g>
+
+  
+  <g transform="translate(402, 146)">
+    <text x="0" y="-66" class="node-label">EXTERNAL</text>
+    <text x="0" y="-48" class="node-label">RESERVOIR</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(592, 146)">
+    <text x="0" y="-66" class="node-label">INTERNAL FREIGHT</text>
+    <text x="0" y="-48" class="node-label">PUMP</text>
+    <g data-node-icon="pump" />
+  </g>
+
+  
+  <g transform="translate(920, 146)">
+    <text x="0" y="-56" class="node-label">RINSE TANK</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(212, 395)">
+    <text x="0" y="-101" class="node-label">CHEMICAL FREIGHT</text>
+    <text x="0" y="-83" class="node-label">PUMP</text>
+    <g data-node-icon="pump" />
+  </g>
+
+  
+  <g transform="translate(500, 312)">
+    <text x="0" y="-56" class="node-label">BORIC ACID</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(500, 644)">
+    <text x="0" y="-56" class="node-label">DIESEL</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(500, 478)">
+    <text x="0" y="-56" class="node-label">SODIUM HYDROXIDE</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(920, 312)">
+    <text x="0" y="-66" class="node-label">CORE POOL</text>
+    <text x="0" y="-48" class="node-label">STORAGE TANK</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(1038, 312)">
+    <text x="0" y="-66" class="node-label">CORE POOL</text>
+    <text x="0" y="-48" class="node-label">PUMP</text>
+    <g data-node-icon="pump" />
+  </g>
+
+  
+  <g transform="translate(1158, 312)">
+    <text x="0" y="-56" class="node-label">CORE POOL</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(920, 478)">
+    <text x="0" y="-66" class="node-label">PRIMARY CIRCUIT</text>
+    <text x="0" y="-48" class="node-label">STORAGE TANK</text>
+    <g data-node-icon="steam-generator" />
+  </g>
+
+  
+  <g transform="translate(1038, 478)">
+    <text x="0" y="-66" class="node-label">PRIMARY</text>
+    <text x="0" y="-48" class="node-label">CIRCUIT PUMP</text>
+    <g data-node-icon="pump" />
+  </g>
+
+  
+  <g transform="translate(1158, 478)">
+    <text x="0" y="-56" class="node-label">CORE</text>
+    <g data-node-icon="reactor-core" />
+  </g>
+
+  
+  
+  <g class="valve" data-valve="m01" transform="translate(788, 146)" role="button" tabindex="0" aria-label="M01 valve controls">
+    <use href="#diagram-valve" />
+    <text x="0" y="24" class="valve-label">VALVE</text>
+    <text x="0" y="42" class="valve-label">M01</text>
+    <text x="0" y="60" class="valve-label" data-valve-label="m01">UNK %</text>
+  </g>
+
+  
+  <g class="valve" data-valve="m02" transform="translate(788, 312)" role="button" tabindex="0" aria-label="M02 valve controls">
+    <use href="#diagram-valve" />
+    <text x="0" y="24" class="valve-label">VALVE</text>
+    <text x="0" y="42" class="valve-label">M02</text>
+    <text x="0" y="60" class="valve-label" data-valve-label="m02">UNK %</text>
+  </g>
+
+  
+  <g class="valve" data-valve="m03" transform="translate(788, 478)" role="button" tabindex="0" aria-label="M03 valve controls">
+    <use href="#diagram-valve" />
+    <text x="0" y="24" class="valve-label">VALVE</text>
+    <text x="0" y="42" class="valve-label">M03</text>
+    <text x="0" y="60" class="valve-label" data-valve-label="m03">UNK %</text>
+  </g>
+
+  
+  <g class="valve" data-valve="boric-loading" transform="translate(346, 312)" role="button" tabindex="0" aria-label="Boric acid loading valve controls">
+    <use href="#diagram-valve" />
+    <text x="0" y="24" class="valve-label">Boric Acid</text>
+    <text x="0" y="42" class="valve-label">Loading Valve</text>
+    <text x="0" y="60" class="valve-label" data-valve-label="boric-loading">UNK %</text>
+  </g>
+
+  
+  <g class="valve" data-valve="diesel-loading" transform="translate(346, 644)" role="button" tabindex="0" aria-label="Diesel loading valve controls">
+    <use href="#diagram-valve" />
+    <text x="0" y="24" class="valve-label">Diesel</text>
+    <text x="0" y="42" class="valve-label">Loading Valve</text>
+    <text x="0" y="60" class="valve-label" data-valve-label="diesel-loading">UNK %</text>
+  </g>
+
+  
+  <g class="valve" data-valve="naoh-loading" transform="translate(346, 478)" role="button" tabindex="0" aria-label="Sodium hydroxide loading valve controls">
+    <use href="#diagram-valve" />
+    <text x="0" y="24" class="valve-label">Sodium</text>
+    <text x="0" y="42" class="valve-label">Hydroxide</text>
+    <text x="0" y="60" class="valve-label">Loading Valve</text>
+    <text x="0" y="78" class="valve-label" data-valve-label="naoh-loading">UNK %</text>
+  </g>
+</svg>

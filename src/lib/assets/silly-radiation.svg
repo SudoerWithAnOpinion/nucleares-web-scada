@@ -1,0 +1,60 @@
+<svg id="radiation-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 -90 300 390" width="300" height="390" role="img" aria-label="Radiation symbol">
+  
+  <g id="fun-mode-clown-wig">
+    <defs>
+      <clipPath id="wig-outer-clip">
+        <path d="
+          M 22,102
+          C 2,102 -8,78 4,58
+          C -6,42 8,20 28,26
+          C 34,2 64,-6 82,10
+          C 94,-16 128,-24 150,-10
+          C 172,-24 206,-16 218,10
+          C 236,-6 266,2 272,26
+          C 292,20 306,42 296,58
+          C 308,78 298,102 278,102
+          C 264,102 256,90 250,76
+          C 236,48 196,30 150,30
+          C 104,30 64,48 50,76
+          C 44,90 36,102 22,102 Z
+        " />
+      </clipPath>
+    </defs>
+
+    
+    <g clip-path="url(#wig-outer-clip)">
+      <rect x="-20" y="-40" width="76" height="160" fill="#ff3b1f" />
+      <rect x="56" y="-40" width="32" height="160" fill="#ff7a00" />
+      <rect x="88" y="-40" width="30" height="160" fill="#ffcc00" />
+      <rect x="118" y="-40" width="16" height="160" fill="#16a34a" />
+      <rect x="134" y="-40" width="32" height="160" fill="#2563eb" />
+      <rect x="166" y="-40" width="16" height="160" fill="#16a34a" />
+      <rect x="182" y="-40" width="30" height="160" fill="#ffcc00" />
+      <rect x="212" y="-40" width="32" height="160" fill="#ff7a00" />
+      <rect x="244" y="-40" width="76" height="160" fill="#ff3b1f" />
+    </g>
+
+    
+    <path fill="none" stroke="#0d0d0d" stroke-width="6" stroke-linejoin="round" d="
+        M 22,102
+        C 2,102 -8,78 4,58
+        C -6,42 8,20 28,26
+        C 34,2 64,-6 82,10
+        C 94,-16 128,-24 150,-10
+        C 172,-24 206,-16 218,10
+        C 236,-6 266,2 272,26
+        C 292,20 306,42 296,58
+        C 308,78 298,102 278,102
+        C 264,102 256,90 250,76
+        C 236,48 196,30 150,30
+        C 104,30 64,48 50,76
+        C 44,90 36,102 22,102 Z
+      " />
+  </g>
+
+  
+  <g id="fun-mode-red-node">
+    <circle cx="150" cy="150" r="24" fill="#00b4ff" stroke="#0d0d0d" stroke-width="6" />
+    <circle cx="141" cy="141" r="7" fill="#b8f0ff" opacity="0.9" />
+  </g>
+</svg>
