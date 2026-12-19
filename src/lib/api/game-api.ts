@@ -100,3 +100,40 @@ export async function setPumpOrderedSpeed(variable: string, speed: number): Prom
 		throw new Error(`Pump speed request returned ${response.status}.`);
 	}
 }
+
+export async function setValveOrderedOpening(variable: string, opening: number): Promise<void> {
+	if (!Number.isFinite(opening) || opening < 0 || opening > 100) {
+		throw new Error(`Invalid valve opening: ${opening}.`);
+	}
+
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating valves.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', variable);
+	url.searchParams.set('value', String(Math.round(opening)));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Valve opening request returned ${response.status}.`);
+	}
+}
+
+export async function operateCondenserVacuumPump(
+	control:
+		| { type: 'power'; value: 'START' | 'STOP' }
+		| { type: 'mode'; value: 'STARTUP' | 'OPERATIONAL' }
+): Promise<void> {
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating the vacuum pump.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set(
+		'variable',
+		control.type === 'power' ? 'CONDENSER_VACUUM_PUMP_START_STOP' : 'CONDENSER_VACUUM_PUMP_MODE'
+	);
+	url.searchParams.set('value', control.value);
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Vacuum pump ${control.type} request returned ${response.status}.`);
+	}
+}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import rawSvg from '#lib/assets/steam-generator-loop.svg?raw';
-	import { parseGameBoolean, setPumpOrderedSpeed } from '#lib/api/game-api.ts';
+	import { parseGameBoolean, setPumpOrderedSpeed, setValveOrderedOpening } from '#lib/api/game-api.ts';
 	import { gameVariables } from '#lib/api/game-api-worker.ts';
 	import {
 		condenserValves,
@@ -85,6 +85,8 @@
 	let pressureVariable = $derived(`COOLANT_SEC_${apiIndex}_PRESSURE`);
 	let admissionVariable = $derived(`MSCV_${apiIndex}_OPENING_ACTUAL`);
 	let bypassVariable = $derived(`STEAM_TURBINE_${apiIndex}_BYPASS_ACTUAL`);
+	let admissionOrderedVariable = $derived(`MSCV_${apiIndex}_OPENING_ORDERED`);
+	let bypassOrderedVariable = $derived(`STEAM_TURBINE_${apiIndex}_BYPASS_ORDERED`);
 	let turbineInstalled = $derived.by(() => {
 		const rawValue = $gameVariables.values[turbineVariable];
 		if (rawValue === undefined) return undefined;
@@ -246,7 +248,10 @@
 			feed: condenserLoopValves.feedActuator,
 			exhaust: condenserLoopValves.exhaustActuator,
 			vent: condenserLoopValves.ventActuator,
-			admission: condenserLoopValves.admissionActuator
+			admission: condenserLoopValves.admissionActuator,
+			bypass: $condenserValves.valves[
+				`VALVULA_REF_BYPASS_TUR_CS_${String(condenserLoop).padStart(2, '0')}`
+			]?.actuator
 		},
 		sg: apiSteamGenerator,
 		pump: apiPump,
@@ -281,12 +286,13 @@
 	});
 
 	type ValveMenu = {
-		valve: CondenserValve;
+		valve: CondenserValve | 'bypass';
 		x: number;
 		y: number;
 	};
 
 	let valveMenu = $state<ValveMenu | null>(null);
+	let valveMenuOpening = $state(0);
 	let pumpMenu = $state<{ x: number; y: number } | null>(null);
 	let pumpMenuSpeed = $state(0);
 	let pumpOperationPending = $state(false);
@@ -294,7 +300,7 @@
 	let valveOperationPending = $state(false);
 	let valveOperationError = $state('');
 	let activeValveOperation = $derived.by(() => {
-		if (!valveMenu) return undefined;
+		if (!valveMenu || valveMenu.valve === 'bypass') return undefined;
 		const valve = valveMenu.valve;
 		return valveOperationState({
 			actuator:
@@ -324,7 +330,7 @@
 		});
 	});
 	let activeValveBypassed = $derived.by(() => {
-		if (!valveMenu) return false;
+		if (!valveMenu || valveMenu.valve === 'bypass') return false;
 		return Boolean(
 			condenserLoopValves[
 				valveMenu.valve === 'feed'
@@ -356,29 +362,48 @@
 		}
 
 		const valveElement = target.closest(
-			'#valve-feed, #valve-exhaust, #valve-vent, #valve-admission'
+			'#valve-feed, #valve-exhaust, #valve-vent, #valve-admission, #valve-bypass'
 		);
 		if (!valveElement) return;
 
 		event.preventDefault();
 		pumpMenu = null;
 		valveOperationError = '';
+		const isAdmission = valveElement.id === 'valve-admission';
+		const isBypass = valveElement.id === 'valve-bypass';
+		if (isAdmission || isBypass) {
+			const variable = isAdmission ? admissionOrderedVariable : bypassOrderedVariable;
+			const rawValue = $gameVariables.values[variable];
+			const ordered = rawValue === undefined || rawValue.trim() === '' ? NaN : Number(rawValue);
+			const opening = isAdmission ? condenserLoopValves.admission ?? admissionOpening : bypassOpening;
+			valveMenuOpening = Number.isFinite(ordered)
+				? Math.max(0, Math.min(100, ordered))
+				: opening ?? 0;
+		}
 		valveMenu = {
 			valve:
-				valveElement.id === 'valve-feed'
-					? 'feed'
-					: valveElement.id === 'valve-exhaust'
-						? 'exhaust'
-						: valveElement.id === 'valve-vent'
-							? 'vent'
-							: 'admission',
-			x: Math.min(event.clientX, window.innerWidth - 190),
-			y: Math.min(event.clientY, window.innerHeight - 210)
+				isBypass
+					? 'bypass'
+					: valveElement.id === 'valve-feed'
+						? 'feed'
+						: valveElement.id === 'valve-exhaust'
+							? 'exhaust'
+							: valveElement.id === 'valve-vent'
+								? 'vent'
+								: 'admission',
+			x: Math.max(
+				8,
+				Math.min(event.clientX, window.innerWidth - (isAdmission || isBypass ? 328 : 190))
+			),
+			y: Math.max(
+				8,
+				Math.min(event.clientY, window.innerHeight - (isAdmission || isBypass ? 250 : 210))
+			)
 		};
 	}
 
 	async function operateValve(operation: ValveOperation) {
-		if (!valveMenu || valveOperationPending) return;
+		if (!valveMenu || valveMenu.valve === 'bypass' || valveOperationPending) return;
 
 		const valve = valveMenu.valve;
 		valveOperationPending = true;
@@ -388,6 +413,28 @@
 			valveMenu = null;
 		} catch (error) {
 			valveOperationError = error instanceof Error ? error.message : 'Valve operation failed.';
+		} finally {
+			valveOperationPending = false;
+		}
+	}
+
+	async function setValveOpening(opening: number) {
+		if (!valveMenu || valveOperationPending) return;
+		const variable =
+			valveMenu.valve === 'admission'
+				? admissionOrderedVariable
+				: valveMenu.valve === 'bypass'
+					? bypassOrderedVariable
+					: undefined;
+		if (!variable) return;
+
+		valveMenuOpening = opening;
+		valveOperationPending = true;
+		valveOperationError = '';
+		try {
+			await setValveOrderedOpening(variable, opening);
+		} catch (error) {
+			valveOperationError = error instanceof Error ? error.message : 'Valve opening request failed.';
 		} finally {
 			valveOperationPending = false;
 		}
@@ -450,6 +497,7 @@
 {#if valveMenu}
 	<div
 		class="valve-context-menu"
+		class:pump-context-menu={valveMenu.valve === 'admission' || valveMenu.valve === 'bypass'}
 		role="menu"
 		aria-label={`${valveMenu.valve} valve operations`}
 		style:left={`${valveMenu.x}px`}
@@ -463,40 +511,88 @@
 						? 6
 						: valveMenu.valve === 'vent'
 							? 7
-							: 8}
+							: valveMenu.valve === 'admission'
+								? 8
+								: ''}
 			</span>
 			<span class="capitalize">{valveMenu.valve}</span>
 		</div>
 		<div class="valve-menu-divider"></div>
-		<div class="valve-menu-heading">
-			<span>Operations</span>
-			{#if activeValveBypassed}
-				<span class="valve-menu-bypassed">[BYPASSED]</span>
-			{/if}
-		</div>
-		{#each ['OPEN', 'OFF', 'CLOSE'] as operation}
-			<button
-				type="button"
-				role="menuitem"
-				disabled={valveOperationPending}
-				onclick={() => operateValve(operation as ValveOperation)}
-			>
-				<span
-					class="valve-menu-state"
-					class:is-active={activeValveOperation?.operation === operation}
-					class:is-complete={activeValveOperation?.complete &&
-						activeValveOperation.operation === operation}
-					class:is-moving={!activeValveOperation?.complete &&
-						operation !== 'OFF' &&
-						activeValveOperation?.operation === operation}
-					class:is-opening={activeValveOperation?.operation === 'OPEN' &&
-						operation === 'OPEN'}
-					class:is-closing={activeValveOperation?.operation === 'CLOSE' &&
-						operation === 'CLOSE'}
-				></span>
-				<span>{operation}</span>
-			</button>
-		{/each}
+		{#if valveMenu.valve !== 'admission' && valveMenu.valve !== 'bypass'}
+			<div class="valve-menu-heading">
+				<span>Operations</span>
+				{#if activeValveBypassed}
+					<span class="valve-menu-bypassed">[BYPASSED]</span>
+				{/if}
+			</div>
+			{#each ['OPEN', 'OFF', 'CLOSE'] as operation}
+				<button
+					type="button"
+					role="menuitem"
+					disabled={valveOperationPending}
+					onclick={() => operateValve(operation as ValveOperation)}
+				>
+					<span
+						class="valve-menu-state"
+						class:is-active={activeValveOperation?.operation === operation}
+						class:is-complete={activeValveOperation?.complete &&
+							activeValveOperation.operation === operation}
+						class:is-moving={!activeValveOperation?.complete &&
+							operation !== 'OFF' &&
+							activeValveOperation?.operation === operation}
+						class:is-opening={activeValveOperation?.operation === 'OPEN' &&
+							operation === 'OPEN'}
+						class:is-closing={activeValveOperation?.operation === 'CLOSE' &&
+							operation === 'CLOSE'}
+					></span>
+					<span>{operation}</span>
+				</button>
+			{/each}
+		{/if}
+		{#if valveMenu.valve === 'admission' || valveMenu.valve === 'bypass'}
+			<label class="pump-speed-slider">
+				<span>Requested opening: {valveMenuOpening}%</span>
+				<input
+					type="range"
+					min="0"
+					max="100"
+					step="1"
+					disabled={valveOperationPending}
+					bind:value={valveMenuOpening}
+					onchange={() => setValveOpening(valveMenuOpening)}
+				/>
+			</label>
+			<div class="valve-opening-steps">
+				{#each [-10, -5, -1, 1, 5, 10] as step}
+					<button
+						type="button"
+						role="menuitem"
+						aria-label={`${step < 0 ? 'Decrease' : 'Increase'} opening by ${Math.abs(step)}%`}
+						disabled={valveOperationPending ||
+							(step < 0 ? valveMenuOpening <= 0 : valveMenuOpening >= 100)}
+						onclick={() => setValveOpening(Math.max(0, Math.min(100, valveMenuOpening + step)))}
+					>
+						{#if step < 0}
+							<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6 1 1 6l5 5" /></svg>
+						{/if}
+						<span>{Math.abs(step)}%</span>
+						{#if step > 0}
+							<svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 1 5 5-5 5" /></svg>
+						{/if}
+					</button>
+				{/each}
+			</div>
+			<div class="pump-speed-presets">
+				{#each [0, 25, 50, 100] as opening}
+					<button
+						type="button"
+						role="menuitem"
+						disabled={valveOperationPending}
+						onclick={() => setValveOpening(opening)}
+					>{opening}%</button>
+				{/each}
+			</div>
+		{/if}
 		{#if valveOperationError}
 			<p class="valve-menu-error" role="alert">{valveOperationError}</p>
 		{/if}
@@ -568,7 +664,8 @@
 	.schematic-wrapper :global(#node-pump),
 	.schematic-wrapper :global(#valve-exhaust),
 	.schematic-wrapper :global(#valve-vent),
-	.schematic-wrapper :global(#valve-admission) {
+	.schematic-wrapper :global(#valve-admission),
+	.schematic-wrapper :global(#valve-bypass) {
 		cursor: context-menu;
 	}
 
@@ -656,6 +753,27 @@
 		justify-content: space-between;
 		padding: 6px 4px;
 		text-align: center;
+	}
+
+	.valve-opening-steps {
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		gap: 2px;
+		margin-bottom: 4px;
+	}
+
+	.valve-context-menu .valve-opening-steps button {
+		justify-content: center;
+		gap: 2px;
+		padding: 6px 2px;
+	}
+
+	.valve-opening-steps svg {
+		width: 6px;
+		height: 10px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
 	}
 
 	.valve-menu-divider {

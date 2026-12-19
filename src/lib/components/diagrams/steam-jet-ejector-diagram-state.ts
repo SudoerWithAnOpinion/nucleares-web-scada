@@ -14,6 +14,15 @@ export const steamJetEjectorValves = [
 
 export type SteamJetEjectorValve = (typeof steamJetEjectorValves)[number];
 
+export function valveTargetMotion(
+	actual: number | undefined,
+	ordered: number | undefined
+): 'OPEN' | 'CLOSE' | undefined {
+	if (actual === undefined || ordered === undefined) return undefined;
+	const difference = ordered - actual;
+	return difference >= 0.5 ? 'OPEN' : difference <= -0.5 ? 'CLOSE' : undefined;
+}
+
 export interface SteamJetEjectorDiagramState {
 	valves: Partial<
 		Record<
@@ -22,6 +31,7 @@ export interface SteamJetEjectorDiagramState {
 				opening?: number;
 				actuator?: 'OPEN' | 'CLOSE';
 				bypassMode?: boolean;
+				stuck?: boolean;
 			}
 		>
 	>;
@@ -29,6 +39,7 @@ export interface SteamJetEjectorDiagramState {
 	turbinesInstalled: Record<'a' | 'b' | 'c', boolean | undefined>;
 	retentionTankPct?: number;
 	ejectorPct?: number;
+	vacuumPumpActive?: boolean;
 }
 
 function valveColor(opening: number) {
@@ -37,6 +48,12 @@ function valveColor(opening: number) {
 		return `rgb(255, ${Math.round(101 + 119 * percent * 2)}, ${Math.round(101 - 76 * percent * 2)})`;
 	}
 	return `rgb(${Math.round(255 - 137 * (percent - 0.5) * 2)}, 255, ${Math.round(25 + 125 * (percent - 0.5) * 2)})`;
+}
+
+export function retentionTankColor(level: number): string {
+	if (level < 20 || level > 80) return '#ef4444';
+	if (level < 40 || level > 60) return '#facc15';
+	return '#22c55e';
 }
 
 function setPercent(svg: SVGSVGElement, id: string, opening: number | undefined) {
@@ -69,6 +86,8 @@ export const applySteamJetEjectorDiagramState: Action<
 			valve?.classList.toggle('is-open', (valveState.opening ?? 0) > 0);
 			valve?.classList.toggle('is-opening', valveState.actuator === 'OPEN');
 			valve?.classList.toggle('is-closing', valveState.actuator === 'CLOSE');
+			valve?.classList.toggle('is-stuck', valveState.stuck === true);
+			svg.querySelector(`#${id}-bypass-indicator`)?.classList.toggle('is-active', valveState.bypassMode === true);
 			valve?.style.setProperty(
 				'--valve-fill',
 				valveState.opening === undefined ? '#64748b' : valveColor(valveState.opening)
@@ -94,13 +113,27 @@ export const applySteamJetEjectorDiagramState: Action<
 				?.classList.toggle('is-uninstalled', nextState.turbinesInstalled[loop] === false);
 		}
 
+		const pumpLabel = svg.querySelector<SVGTextElement>('#label-vacuum-pump-val');
+		if (pumpLabel) {
+			pumpLabel.textContent =
+				nextState.vacuumPumpActive === undefined ? 'UNK' : nextState.vacuumPumpActive ? 'ON' : 'OFF';
+			pumpLabel.classList.toggle('is-advisory', nextState.vacuumPumpActive === undefined);
+		}
+
 		for (const [id, value] of [
 			['retention-tank', nextState.retentionTankPct],
 			['ejector', nextState.ejectorPct]
 		] as const) {
 			setPercent(svg, id, value);
 			const label = svg.querySelector<SVGTextElement>(`#label-${id}-val`);
-			label?.style.setProperty('fill', value === undefined ? '#64748b' : valveColor(value));
+			label?.style.setProperty(
+				'fill',
+				value === undefined
+					? '#64748b'
+					: id === 'retention-tank'
+						? retentionTankColor(value)
+						: valveColor(value)
+			);
 		}
 	};
 
