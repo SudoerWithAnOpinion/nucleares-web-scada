@@ -289,6 +289,8 @@
 
 <div
 	class="schematic-wrapper"
+	role="group"
+	aria-label="Steam jet ejector diagram"
 	use:setIcons
 	use:applySteamJetEjectorDiagramState={diagramState}
 	oncontextmenu={showValveMenu}

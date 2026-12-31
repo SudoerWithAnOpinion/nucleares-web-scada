@@ -43,11 +43,17 @@ async function fetchBatch(connection: ServerConnection): Promise<GameVariableVal
 	url.searchParams.set('variable', batchVariable);
 
 	const response = await fetch(url, { cache: 'no-store' });
+	const rawResponse = await response.text();
 	if (!response.ok) {
-		throw new Error(`Game API batch request returned ${response.status}.`);
+		try {
+			const parsed = JSON.parse(rawResponse) as unknown;
+			if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw parsed;
+		} catch {
+			throw new Error(`Game API batch request returned ${response.status}.`);
+		}
 	}
 
-	return parseBatchResponse(await response.text());
+	return parseBatchResponse(rawResponse);
 }
 
 function normalizeInventoryText(rawHtml: string): string {
@@ -161,10 +167,18 @@ export function parseCoreBayValues(
 						? false
 						: undefined;
 			const normalizedState = unquoteValue(values[`CORE_BAY_${bay}_STATE`] ?? '').toUpperCase();
-			const state = ['VACIO', 'EXTERIOR', 'INTERIOR'].includes(normalizedState)
-				? (normalizedState as 'VACIO' | 'EXTERIOR' | 'INTERIOR')
-				: undefined;
-			const fissionableRaw = values[`CORE_FUEL${bay}_FISSIONABLE`];
+			const state =
+				normalizedState === '0'
+					? 'VACIO'
+					: normalizedState === '1'
+						? 'INTERIOR'
+						: normalizedState === '2'
+							? 'EXTERIOR'
+							: ['VACIO', 'EXTERIOR', 'INTERIOR'].includes(normalizedState)
+								? (normalizedState as 'VACIO' | 'EXTERIOR' | 'INTERIOR')
+								: undefined;
+			const fissionableRaw =
+				values[`CORE_FUEL_${bay}_FISSIONABLE`] ?? values[`CORE_FUEL${bay}_FISSIONABLE`];
 			const temperatureRaw = values[`CORE_FUEL_${bay}_TEMPERATURE`];
 			const fissionableValue = parseNumericValue(fissionableRaw);
 			const temperatureValue = parseNumericValue(temperatureRaw);

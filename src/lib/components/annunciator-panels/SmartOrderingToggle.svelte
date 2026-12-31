@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { smartOrdering } from '#lib/stores/smart-ordering';
+	import { smartOrdering } from '#lib/stores/smart-ordering.ts';
 </script>
 
 <label>

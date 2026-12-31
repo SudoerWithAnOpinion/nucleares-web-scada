@@ -41,6 +41,10 @@
       .fissionable-label .leading-zero {
         fill: #64748b;
       }
+      .fissionable-label tspan {
+        dominant-baseline: middle;
+        alignment-baseline: central;
+      }
       [data-hatch-open],
       [data-hatch-shut] {
         opacity: 1;
@@ -76,7 +80,8 @@
         opacity: 0;
       }
       [data-fuel-symbol].is-exterior {
-        --trefoil-fill: #a80707;
+        --trefoil-fill: #facc15;
+        --trefoil-center-fill: #a80707;
       }
       [data-fuel-symbol].is-interior {
         --trefoil-fill: #facc15;
@@ -86,6 +91,9 @@
       }
       [data-fuel-trefoil] {
         fill: var(--trefoil-fill);
+      }
+      [data-fuel-center] {
+        fill: var(--trefoil-center-fill, #0d1117);
       }
     </style>
   </defs>
@@ -120,7 +128,7 @@
       </g>
 
     
-      <circle cx="0" cy="0" r="36" fill="#0d1117" />
+      <circle cx="0" cy="0" r="36" data-fuel-center />
     </g>
     <text x="0" y="0" class="trefoil-num" data-bay-number>1</text>
   </g>

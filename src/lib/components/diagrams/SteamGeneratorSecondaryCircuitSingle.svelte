@@ -488,6 +488,8 @@
 
 <div
 	class="schematic-wrapper"
+	role="group"
+	aria-label="Steam generator secondary circuit diagram"
 	use:applySteamGeneratorDiagramState={diagramState}
 	oncontextmenu={showValveMenu}
 >

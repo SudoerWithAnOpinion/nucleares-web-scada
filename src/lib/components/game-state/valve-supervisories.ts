@@ -1,5 +1,5 @@
 import type { PanelValveState } from '#lib/api/valve-panel-worker.ts';
-import type { GameVariableValues } from '#lib/api/game-api.types';
+import type { GameVariableValues } from '#lib/api/game-api.types.ts';
 
 export type ValveObservation = {
 	opening: number;

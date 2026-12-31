@@ -84,6 +84,19 @@ export async function setFeedwaterFreightPumpSwitch(enabled: boolean): Promise<v
 	}
 }
 
+export async function setGameSwitch(variable: string, enabled: boolean): Promise<void> {
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating switches.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', variable);
+	url.searchParams.set('value', String(enabled));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Switch request returned ${response.status}.`);
+	}
+}
+
 export async function setPumpOrderedSpeed(variable: string, speed: number): Promise<void> {
 	if (!Number.isFinite(speed) || speed < 0 || speed > 100) {
 		throw new Error(`Invalid pump speed: ${speed}.`);
@@ -115,6 +128,29 @@ export async function setValveOrderedOpening(variable: string, opening: number):
 	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
 	if (!response.ok) {
 		throw new Error(`Valve opening request returned ${response.status}.`);
+	}
+}
+
+export async function setControlRodBankOrderedInsertion(
+	bank: number,
+	insertion: number
+): Promise<void> {
+	if (!Number.isInteger(bank) || bank < 1 || bank > 9) {
+		throw new Error(`Invalid control rod bank: ${bank}.`);
+	}
+	if (!Number.isFinite(insertion) || insertion < 0 || insertion > 100) {
+		throw new Error(`Invalid control rod insertion: ${insertion}.`);
+	}
+
+	const connection = get(serverConnection);
+	if (!connection) throw new Error('Connect to a game server before operating control rods.');
+
+	const url = new URL(`http://${connection.host}:${connection.port}/`);
+	url.searchParams.set('variable', `ROD_BANK_POS_${bank - 1}_ORDERED`);
+	url.searchParams.set('value', String(Math.round(insertion)));
+	const response = await fetch(url, { method: 'POST', cache: 'no-store' });
+	if (!response.ok) {
+		throw new Error(`Control rod insertion request returned ${response.status}.`);
 	}
 }
 

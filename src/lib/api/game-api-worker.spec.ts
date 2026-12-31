@@ -6,8 +6,28 @@ describe('parseCoreBayValues', () => {
 		const coreBays = parseCoreBayValues({
 			CORE_BAY_1_HATCH_OPEN: '"true"',
 			CORE_BAY_1_STATE: 'INTERIOR',
-			CORE_FUEL1_FISSIONABLE: '72',
+			CORE_FUEL_1_FISSIONABLE: '72',
 			CORE_FUEL_1_TEMPERATURE: '"345.5"'
+		});
+
+		it('supports the legacy fissionable variable name without the bay separator', () => {
+			const coreBays = parseCoreBayValues({
+				CORE_FUEL2_FISSIONABLE: '48'
+			});
+
+			expect(coreBays[2]?.fissionable).toBe(48);
+		});
+
+		it('maps numeric fuel states to their display states', () => {
+			const coreBays = parseCoreBayValues({
+				CORE_BAY_1_STATE: '1',
+				CORE_BAY_2_STATE: '"2"',
+				CORE_BAY_3_STATE: '0'
+			});
+
+			expect(coreBays[1]?.state).toBe('INTERIOR');
+			expect(coreBays[2]?.state).toBe('EXTERIOR');
+			expect(coreBays[3]?.state).toBe('VACIO');
 		});
 
 		expect(coreBays[1]).toEqual({

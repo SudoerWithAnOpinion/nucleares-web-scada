@@ -336,6 +336,8 @@
 	}}
 />
 
+<!-- Events are delegated from the controls inside the SVG. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
 	class="schematic-wrapper"
 	class:menu-open={menu !== null}

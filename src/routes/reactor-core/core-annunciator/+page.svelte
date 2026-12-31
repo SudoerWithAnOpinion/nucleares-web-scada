@@ -1,7 +1,7 @@
 <script lang="ts">
 	import CoreAnnunciator from '#lib/components/annunciator-panels/CoreAnnunciator.svelte';
 	import SmartOrderingToggle from '#lib/components/annunciator-panels/SmartOrderingToggle.svelte';
-	import { smartOrdering } from '#lib/stores/smart-ordering';
+	import { smartOrdering } from '#lib/stores/smart-ordering.ts';
 </script>
 
 <main class="h-full overflow-auto bg-neutral-950 text-neutral-100">

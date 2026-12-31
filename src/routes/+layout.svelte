@@ -7,12 +7,20 @@
 	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import Header from '#lib/components/Header.svelte';
-	import { initializeSmartOrdering } from '#lib/stores/smart-ordering';
+	import { initializeSmartOrdering } from '#lib/stores/smart-ordering.ts';
+	import { initializeIsotopeHistory } from '#lib/stores/isotope-history.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	onMount(initializeSmartOrdering);
+	onMount(() => {
+		const cleanupOrdering = initializeSmartOrdering();
+		const cleanupHistory = initializeIsotopeHistory();
+		return () => {
+			cleanupOrdering();
+			cleanupHistory();
+		};
+	});
 </script>
 
 <svelte:head>

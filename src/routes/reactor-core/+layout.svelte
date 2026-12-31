@@ -8,8 +8,9 @@
 	let isCore = $derived(route.endsWith('/core'));
 	let isCoreAnnunciator = $derived(route.endsWith('/core-annunciator'));
 	let isCoreFuel = $derived(route.endsWith('/core-fuel'));
+	let isPowerBoard = $derived(route.endsWith('/power-board'));
 	let isPrimaryCircuit = $derived(route.endsWith('/pri-circuit-diagram'));
-	let isPrimaryCoolantAnnunciator = $derived(route.endsWith('/pri-coolent-annunciator'));
+	let isPrimaryCoolantAnnunciator = $derived(route.endsWith('/pri-coolant-annunciator'));
 	let isChemicalSystem = $derived(route.endsWith('/chemical-system'));
 </script>
 
@@ -35,6 +36,15 @@
 				: 'border-transparent text-neutral-300'}"
 		>
 			Core Fuel
+		</a>
+		<a
+			href={resolve('/reactor-core/power-board')}
+			aria-current={isPowerBoard ? 'page' : undefined}
+			class="shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold uppercase tracking-widest no-underline transition-colors hover:text-amber-400 {isPowerBoard
+				? 'border-amber-400 text-amber-400'
+				: 'border-transparent text-neutral-300'}"
+		>
+			Power Board
 		</a>
 		<a
 			href={resolve('/reactor-core/pri-circuit-diagram')}
@@ -64,7 +74,7 @@
 			Core Annunciator
 		</a>
 		<a
-			href={resolve('/reactor-core/pri-coolent-annunciator')}
+			href={resolve('/reactor-core/pri-coolant-annunciator')}
 			aria-current={isPrimaryCoolantAnnunciator ? 'page' : undefined}
 			class="shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold uppercase tracking-widest no-underline transition-colors hover:text-amber-400 {isPrimaryCoolantAnnunciator
 				? 'border-amber-400 text-amber-400'

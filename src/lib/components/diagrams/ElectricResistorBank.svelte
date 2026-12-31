@@ -225,6 +225,7 @@
 
 <div
 	class="diagram"
+	role="group"
 	bind:this={diagram}
 	aria-label="Electric resistor bank"
 	oncontextmenu={showBankMenu}
@@ -236,6 +237,7 @@
 	<div
 		class="bank-context-menu"
 		role="menu"
+		tabindex="-1"
 		oncontextmenu={(event) => event.preventDefault()}
 		aria-label={`${bankMenu.bank === 'main' ? 'Resistor bank main' : `Resistor bank ${bankMenu.bank}`} operations`}
 		style:left={`${bankMenu.x}px`}

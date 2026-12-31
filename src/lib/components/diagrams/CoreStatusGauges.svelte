@@ -96,8 +96,8 @@
 					<path d="M 73.876,33.459 L 58.421,37.6" />
 				</g>
 				<g transform="rotate(90 42 42)">
-					<polygon points="42,39.5 16,42 42,44.5" fill="#ca8a04" stroke="#854d0e" stroke-width="0.8" />
-					<circle cx="42" cy="42" r="5.5" fill="#ca8a04" stroke="#854d0e" stroke-width="1" />
+					<polygon points="42,39.5 16,42 42,44.5" fill="#9a7428" stroke="#6d521b" stroke-width="0.8" />
+					<circle cx="42" cy="42" r="5.5" fill="#9a7428" stroke="#6d521b" stroke-width="1" />
 				</g>
 				<rect x="3" y="42" width="78" height="24" rx="2" fill="#475569" stroke="#64748b" stroke-width="1.5" />
 				<text x="42" y="59" text-anchor="middle" class="readout">
@@ -122,10 +122,10 @@
 				<text x="-28" y="31" text-anchor="middle" class="scale">0</text>
 				<text x="0" y="-28" text-anchor="middle" class="scale">398</text>
 				<text x="22" y="31" text-anchor="middle" class="scale">795</text>
-				<g transform={`rotate(${temperatureAngle})`}>
-					<polygon points="-3,8 3,8 1.5,-36 -1.5,-36" fill="#9a7428" />
+				<g class="gauge-needle" transform={`rotate(${temperatureAngle})`}>
+					<polygon points="-7,8 7,8 0,-46" fill="#9a7428" />
 				</g>
-				<circle r="11" fill="#9c772b" stroke="#6d521b" stroke-width="2" />
+				<circle r="11" fill="#9a7428" stroke="#6d521b" stroke-width="2" />
 				<text x="0" y="46" text-anchor="middle" class="unit">
 					{temperatureValue === undefined ? '--- °C' : `${temperatureValue.toFixed(1)} °C`}
 				</text>
@@ -150,10 +150,10 @@
 				<text x="0" y="-28" text-anchor="middle" class="scale">50</text>
 				<text x="34" y="-3" text-anchor="middle" class="scale">80</text>
 				<text x="28" y="31" text-anchor="middle" class="scale">100</text>
-				<g transform={`rotate(${efficiencyAngle})`}>
-					<polygon points="-3,8 3,8 1.5,-36 -1.5,-36" fill="#9a7428" />
+				<g class="gauge-needle" transform={`rotate(${efficiencyAngle})`}>
+					<polygon points="-7,8 7,8 0,-46" fill="#9a7428" />
 				</g>
-				<circle r="11" fill="#9c772b" stroke="#6d521b" stroke-width="2" />
+				<circle r="11" fill="#9a7428" stroke="#6d521b" stroke-width="2" />
 				<text x="0" y="46" text-anchor="middle" class="unit">{efficiencyLabel}</text>
 				{#if efficiencyPercent === undefined}
 					<circle r="64" class="unknown-overlay" />
@@ -229,5 +229,16 @@
 	.unknown-overlay {
 		fill: #64748b;
 		opacity: 0.75;
+	}
+
+	.gauge-needle {
+		transition: transform 650ms ease-out;
+		transform-origin: 0 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gauge-needle {
+			transition: none;
+		}
 	}
 </style>

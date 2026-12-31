@@ -87,8 +87,11 @@
 <style>
 	.core-fuel-temperature {
 		min-width: 0;
+		max-height: 100%;
+		min-height: 0;
 		width: 100%;
 		height: 100%;
+		overflow: hidden;
 	}
 
 	.core-fuel-temperature :global(svg) {

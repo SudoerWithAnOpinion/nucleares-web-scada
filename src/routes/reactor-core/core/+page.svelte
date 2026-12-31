@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ControlRodBankMaster from '#lib/components/diagrams/ControlRodBankMaster.svelte';
 	import CoreIsotopeGauge from '#lib/components/diagrams/CoreIsotopeGauge.svelte';
+	import CoreIsotopeSparkline from '#lib/components/diagrams/CoreIsotopeSparkline.svelte';
 	import CoreStatusGauges from '#lib/components/diagrams/CoreStatusGauges.svelte';
 	import CoreVesselStatus from '#lib/components/diagrams/CoreVesselStatus.svelte';
 </script>
@@ -25,6 +26,9 @@
 				activityVariable="CORE_IODINE_GENERATION"
 				buildupVariable="CORE_IODINE_CUMULATIVE"
 			/>
+		</div>
+		<div class="sparkline-panel">
+			<CoreIsotopeSparkline />
 		</div>
 		<div class="gauge-panel">
 			<CoreStatusGauges />
@@ -63,7 +67,7 @@
 
 	.vessel-panel {
 		height: calc(100% - var(--panel-title-height));
-		aspect-ratio: 2 / 3;
+		aspect-ratio: 1.7 / 3;
 		flex: 0 0 auto;
 		align-self: flex-end;
 	}
@@ -71,12 +75,25 @@
 	.isotope-panel {
 		display: grid;
 		height: calc(100% - var(--panel-title-height));
-		aspect-ratio: 1 / 3;
+		aspect-ratio: 0.72 / 3;
 		grid-template-rows: repeat(2, minmax(0, 1fr));
 		flex: 0 0 auto;
 		align-self: flex-end;
 		background: #0d1117;
 		border-right: 1px solid #334155;
+	}
+
+	.sparkline-panel {
+		height: calc(100% - var(--panel-title-height));
+		aspect-ratio: 1.275 / 3;
+		flex: 0 0 auto;
+		align-self: flex-end;
+	}
+
+	.isotope-panel :global(.isotope-component),
+	.isotope-panel :global(.gauge-list),
+	.isotope-panel :global(section) {
+		padding: 0;
 	}
 
 	.bank-panel {

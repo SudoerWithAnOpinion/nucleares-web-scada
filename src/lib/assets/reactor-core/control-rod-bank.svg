@@ -39,6 +39,8 @@
       }
       .control-rod-bank.is-exterior .rod-core {
         fill: #a80707;
+        stroke: #facc15;
+        stroke-width: 5;
       }
       .control-rod-bank.is-interior .rod-core {
         fill: #facc15;

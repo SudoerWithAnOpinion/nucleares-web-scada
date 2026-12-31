@@ -110,10 +110,6 @@
 		}
 	}
 
-	.inactive .trefoil {
-		fill: #737373;
-	}
-
 	.status-ring {
 		stroke: #ffffff;
 	}

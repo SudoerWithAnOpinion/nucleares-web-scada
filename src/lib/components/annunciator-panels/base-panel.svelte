@@ -59,9 +59,28 @@
 
 	.square.yellow {
 		background: #fcd34d;
+		animation: alarm-pulse 1.8s steps(2, jump-none) infinite;
 	}
 
 	.square.red {
 		background: red;
+		animation: alarm-pulse 1.8s steps(2, jump-none) infinite;
+	}
+
+	@keyframes alarm-pulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.68;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.square.yellow,
+		.square.red {
+			animation: none;
+		}
 	}
 </style>

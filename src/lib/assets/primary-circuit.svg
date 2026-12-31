@@ -303,6 +303,12 @@
     .label-val {
       font-variant-numeric: tabular-nums;
     }
+    .valve-manual-handle {
+      fill: none;
+      stroke: #cbd5e1;
+      stroke-width: 2;
+      stroke-linecap: square;
+    }
   </style>
 
   <defs>
@@ -420,6 +426,11 @@
       <line class="pipe-line" x1="580" y1="292" x2="606" y2="292" />
       <polyline class="pipe-line" points="628,292 756,292 756,308" />
       <use href="#flow-triangle" class="flow-indicator" />
+    </g>
+
+    <g class="pipe-group">
+      <polyline class="pipe-line" points="789,308 789,292 854,292" />
+      <line class="pipe-line" x1="876" y1="292" x2="946" y2="292" />
     </g>
 
     <g class="pipe-group flow-path-charging flow-hidden is-inactive is-uninstalled" data-flow="charging">
@@ -643,6 +654,15 @@
       <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
       <g class="valve-motion valve-closing" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-close-shape" /></g>
     </g>
+    <g id="valve-manual-m03" class="component valve" transform="translate(865, 292)">
+      <use href="#valve-h" class="valve-body" />
+      <g class="valve-manual-handle" aria-hidden="true">
+        <line x1="0" y1="-7" x2="0" y2="0" />
+        <circle cx="0" cy="-12" r="5" />
+        <line x1="-5" y1="-12" x2="5" y2="-12" />
+        <line x1="0" y1="-17" x2="0" y2="-7" />
+      </g>
+    </g>
     <g id="valve-drain" class="component valve" transform="translate(865, 340)">
       <use href="#valve-h" class="valve-body" />
       <g class="valve-motion valve-opening" transform="rotate(90)" aria-hidden="true"><use href="#valve-motion-open-shape" /></g>
@@ -694,10 +714,12 @@
 
     <text id="label-letdown-name" class="label-muted" x="617" y="270" text-anchor="middle">Letdown</text>
     <text id="label-letdown-val" class="label-val" x="617" y="316" text-anchor="middle">0 %</text>
+    <text id="label-manual-m03-name" class="label-muted" x="865" y="270" text-anchor="middle">M03</text>
+    <text id="label-manual-m03-val" class="label-val" x="865" y="252" text-anchor="middle">UNK%</text>
     <text id="label-charging-pump-name" class="label-muted" x="607" y="368" text-anchor="middle">Charging pump</text>
     <text id="label-charging-pump-val" class="pump-current" x="607" y="344" text-anchor="middle">0%</text>
     <text id="label-charging-pump-ordered" class="pump-ordered" x="607" y="356" text-anchor="middle">SWITCH OFF</text>
-    <text id="label-drain-name" class="label-muted" x="865" y="318" text-anchor="middle">CST drain</text>
-    <text id="label-drain-val" class="label-val" x="865" y="364" text-anchor="middle">0 %</text>
+    <text id="label-drain-name" class="label-muted" x="865" y="363" text-anchor="middle">CST drain</text>
+    <text id="label-drain-val" class="label-val" x="865" y="378" text-anchor="middle">0 %</text>
   </g>
 </svg>

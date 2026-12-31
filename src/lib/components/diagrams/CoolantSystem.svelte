@@ -135,6 +135,13 @@
 	};
 	const letdownValveVariable = 'Valvula_Descargar_REF';
 	let letdownValve = $derived($condenserValves.valves[letdownValveVariable] ?? {});
+	const manualM03ValveVariable = 'Valve_Q_TANQUE_AGUA_MAIN';
+	let manualM03Valve = $derived.by(() => {
+		const panelKey = Object.keys($condenserValves.valves).find(
+			(key) => key.toLowerCase() === manualM03ValveVariable.toLowerCase()
+		);
+		return panelKey ? ($condenserValves.valves[panelKey] ?? {}) : {};
+	});
 	const drainValveVariable = 'Valvula_Purgar_Coolant';
 	let drainValve = $derived($condenserValves.valves[drainValveVariable] ?? {});
 	let primaryOutletValves = $derived(
@@ -164,6 +171,7 @@
 	let apiValves = $derived({
 		...valves,
 		letdown: valves.letdown ?? letdownValve.opening,
+		'manual-m03': valves['manual-m03'] ?? manualM03Valve.opening,
 		drain: valves.drain ?? drainValve.opening,
 		'sg-a-outlet': valves['sg-a-outlet'] ?? primaryOutletValves['sg-a-outlet'].opening,
 		'sg-b-outlet': valves['sg-b-outlet'] ?? primaryOutletValves['sg-b-outlet'].opening,
@@ -325,10 +333,11 @@
 			: { operation: 'OFF' as ValveOperation, complete: false }
 	);
 	let chargingPumpMenu = $state<{ x: number; y: number } | null>(null);
+	type VariablePumpId = 'pump-a1' | 'pump-b1' | 'pump-c1';
 	let variablePumpMenu = $state<{
 		variable: string;
 		name: string;
-		pumpId: string;
+		pumpId: VariablePumpId;
 		x: number;
 		y: number;
 	} | null>(null);
@@ -353,7 +362,7 @@
 		if (variablePump) {
 			event.preventDefault();
 			const index = variablePump.id === 'node-pump-a1' ? 0 : variablePump.id === 'node-pump-b1' ? 1 : 2;
-			const pumpId = variablePump.id.replace(/^node-/, '');
+			const pumpId = variablePump.id.replace(/^node-/, '') as VariablePumpId;
 			if (apiPumps[pumpId]?.destroyed) return;
 			const variable = `COOLANT_CORE_CIRCULATION_PUMP_${index}_ORDERED_SPEED`;
 			const current = pumpValue(index, 'ORDERED_SPEED') ?? 0;
@@ -364,7 +373,7 @@
 			variablePumpMenu = {
 				variable,
 				name: `Pump ${String.fromCharCode(65 + index)}1`,
-				pumpId: `pump-${String.fromCharCode(97 + index)}1`,
+				pumpId,
 				x: Math.max(8, Math.min(event.clientX, window.innerWidth - 328)),
 				y: Math.max(8, Math.min(event.clientY, window.innerHeight - 230))
 			};

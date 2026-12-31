@@ -45,10 +45,12 @@
 					);
 					muted.classList.add('leading-zero');
 					muted.textContent = formatted.slice(0, mutedCount);
-					fissionableLabel.replaceChildren(
-						muted,
-						formatted.slice(mutedCount)
+					const bright = document.createElementNS(
+						'http://www.w3.org/2000/svg',
+						'tspan'
 					);
+					bright.textContent = `${formatted.slice(mutedCount)}%`;
+					fissionableLabel.replaceChildren(muted, bright);
 				}
 			}
 

@@ -137,7 +137,7 @@
 		if (!(event.target instanceof Element)) return;
 		const valve = event.target.closest<SVGGElement>('[data-valve]');
 		const name = valve?.dataset.valve as FreightValve | undefined;
-		if (!name || !valveDefinitions[name]) return;
+		if (!valve || !name || !valveDefinitions[name]) return;
 
 		event.preventDefault();
 		event.stopPropagation();
@@ -158,8 +158,11 @@
 	onkeydown={(event) => event.key === 'Escape' && (menu = null)}
 />
 
+<!-- Events are delegated from the valves inside the SVG. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
 	class="freight-system"
+	role="group"
 	bind:this={diagram}
 	aria-label="Freight and chemical transfer system"
 	oncontextmenu={openValveMenu}

@@ -91,6 +91,8 @@
 
 <div
 	class="pressurizer-diagram"
+	role="group"
+	aria-label="Pressurizer diagram"
 	use:applyPressurizerDiagramState={{
 		valves: valveStates,
 		pumpC1Pct,

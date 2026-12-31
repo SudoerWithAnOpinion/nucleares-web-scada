@@ -297,7 +297,7 @@
 			...Object.fromEntries(
 				Object.entries(pumpPanelNames).map(([component, pumpName]) => {
 					const pump = $condenserValves.pumps[pumpName];
-					const selector = `.${component}`;
+					const selector = `.${component}` as keyof typeof optionalComponents;
 					return [
 						selector,
 						{

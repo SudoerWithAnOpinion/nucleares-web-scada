@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serverConnection } from '#lib/stores/server-connection.ts';
-import { operateCondenserVacuumPump, setValveOrderedOpening } from './game-api';
+import {
+	operateCondenserVacuumPump,
+	setControlRodBankOrderedInsertion,
+	setValveOrderedOpening
+} from './game-api';
 
 afterEach(() => {
 	serverConnection.set(null);
@@ -53,5 +57,20 @@ describe('setValveOrderedOpening', () => {
 		await expect(setValveOrderedOpening('MSCV_0_OPENING_ORDERED', 50)).rejects.toThrow(
 			'Valve opening request returned 500'
 		);
+	});
+});
+
+describe('setControlRodBankOrderedInsertion', () => {
+	it('posts the bank insertion to the shared bank ordered-position variable', async () => {
+		serverConnection.set({ host: 'localhost', port: 8080 });
+		const fetchMock = vi.fn(async (_url: URL, _options: RequestInit) => ({ ok: true }));
+		vi.stubGlobal('fetch', fetchMock);
+
+		await setControlRodBankOrderedInsertion(4, 42);
+
+		const [url, options] = fetchMock.mock.calls[0];
+		expect(url.searchParams.get('variable')).toBe('ROD_BANK_POS_3_ORDERED');
+		expect(url.searchParams.get('value')).toBe('42');
+		expect(options.method).toBe('POST');
 	});
 });
